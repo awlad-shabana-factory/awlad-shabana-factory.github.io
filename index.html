@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07322F">
+<title>مصنع أولاد شبانه</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--p:#07322F;--p2:#0d4a45;--g:#D4AF5A;--t:#2aa198;--bg:#f7f3ea;--ink:#1b1b1b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{background:var(--p);color:#fff;text-align:center;padding:22px 16px 26px;border-bottom:4px solid var(--g)}
+.logo{width:104px;height:104px;border-radius:50%;border:3px solid var(--g);background:#f3e6c4;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--g);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{margin:0;font-size:24px;color:var(--g)}
+header p{margin:6px 0 0;font-size:14px;opacity:.9}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 4px;position:sticky;top:0;background:var(--bg);z-index:5}
+.chip{flex:0 0 auto;border:1px solid var(--p);background:#fff;color:var(--p);padding:9px 16px;border-radius:22px;font:inherit;font-size:14px;min-height:44px}
+.chip.on{background:var(--p);color:#fff}
+.sec{padding:8px 12px}
+.sec h2{font-size:19px;color:var(--p);margin:14px 4px 8px;border-right:4px solid var(--g);padding-right:8px}
+.hero{border-radius:14px;overflow:hidden;aspect-ratio:16/10;margin-bottom:8px}.hero img{width:100%;height:100%;object-fit:cover;display:block}.list{display:flex;flex-direction:column;gap:8px}.it{background:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 1px 3px #0002}.it b{font-size:15px}.it .qty{margin:0;flex:0 0 auto;min-width:130px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px #0002;display:flex;flex-direction:column}
+.ph{aspect-ratio:1/1;background:linear-gradient(135deg,var(--p2),var(--p));display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--g)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.cb{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb b{font-size:15px}
+.cb small{color:#666;font-size:12px}
+.qty{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qty button{width:44px;height:44px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:22px}
+.qty button.add{width:auto;border-radius:22px;padding:0 16px;font:inherit;font-size:14px;flex:1;background:var(--g);color:var(--p);font-weight:700}
+.qty span{font-weight:700;min-width:22px;text-align:center}
+.info{margin:16px 12px;background:#fff;border-radius:14px;padding:14px;line-height:1.9;font-size:14px}
+.info a{color:var(--p);font-weight:700}
+.bar{position:fixed;bottom:0;inset-inline:0;background:var(--p);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;z-index:9;border-top:3px solid var(--g)}
+.bar button{width:100%;min-height:48px;border:0;border-radius:24px;background:#25D366;color:#fff;font:inherit;font-size:16px;font-weight:700}
+dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 10px;color:var(--p)}
+dialog li{margin:4px 0}
+dialog input,dialog textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:8px;margin:4px 0 10px}
+.row{display:flex;gap:8px}.row button{flex:1;min-height:46px;border-radius:23px;border:0;font:inherit;font-weight:700}
+.go{background:#25D366;color:#fff}.cl{background:#e5e5e5}
+</style></head><body>
+<header><div class="logo" id="logo"><img id="lg" alt="شعار مصنع أولاد شبانه"></div><h1>مصنع أولاد شبانه</h1><p>حلويات ومخبوزات طازة · كفر الشيخ - إسحاقة</p><p>يوجد توصيل داخل كفر الشيخ</p></header>
+<nav class="chips" id="chips"></nav>
+<main id="main"></main>
+<div class="info"><b>للتواصل والطلب</b><br>
+<a href="tel:+201065482802">اتصل: 01065482802</a><br>
+<a href="https://wa.me/201065482802">واتساب المصنع</a><br>
+العنوان: كفر الشيخ - إسحاقة · يوجد توصيل داخل كفر الشيخ</div>
+<div class="bar" id="bar"><button id="open"></button></div>
+<dialog id="dlg"><h3>مراجعة الطلب</h3><ul id="list"></ul>
+<input id="nm" placeholder="الاسم"><textarea id="ad" rows="2" placeholder="العنوان (داخل كفر الشيخ)"></textarea>
+<div class="row"><button class="cl" id="cl">رجوع</button><button class="go" id="go">إرسال الطلب على واتساب</button></div></dialog>
+<script src="data1.js"></script><script src="data2.js"></script>
+<script>
+const PHONE="201065482802";
+const CATS=[
+["كحك","🍪",["كحك سادة","كحك بالملبن","كحك بالعجوة","كحك بالسمنة البلدي"]],
+["بسكويت","🍘",["بسكويت بالبرتقال","بسكويت مقادير","بسكويت فرنساوي"]],
+["بيتي فور","🧁",["بيتي فور سادة","بيتي فور محشي"]],
+["غريبة","🥠",["غريبة سادة","غريبة بالكاكاو"]],
+["قراقيش","🥨",["قراقيش سادة"]],
+["نواعم","🍬",["نواعم بالعجوة","نواعم بالملبن"]],
+["فطير","🥞",["فطير مشلتت","فطير بكل الحشوات"]],
+["سابليه","🍪",["سابليه"]],
+["علب التقديم","🎁",["علبة بيتي فور بشباك","علبة ١ كيلو"]]
+];
+const cart={};
+const $=s=>document.querySelector(s);
+function render(){
+ $("#chips").innerHTML=CATS.map((c,i)=>`<button class="chip" data-i="${i}">${c[0]}</button>`).join("");
+ $("#main").innerHTML=CATS.map((c,i)=>`<section class="sec" id="s${i}"><h2>${c[0]}</h2>${PHOTOS[c[0]]?`<div class="hero"><img src="${PHOTOS[c[0]]}" alt="${c[0]}" loading="lazy"></div>`:""}<div class="list">`+c[2].map(n=>`<div class="it"><b>${n}</b><div class="qty" data-n="${n}"></div></div>`).join("")+`</div></section>`).join("");
+ CATS.forEach(c=>c[2].forEach(n=>q(n)));
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.getElementById("s"+b.dataset.i).scrollIntoView({behavior:"smooth",block:"start"});});
+}
+function img(n,c){const f=PHOTOS[c[0]];return f?`<img src="./${f}" alt="${n}" loading="lazy">`:c[1]}
+function q(n){const el=document.querySelector(`.qty[data-n="${n}"]`);const v=cart[n]||0;
+ el.innerHTML=v?`<button data-a="p">+</button><span>${v}</span><button data-a="m">−</button>`:`<button class="add" data-a="p">أضف للطلب</button>`;
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{cart[n]=Math.max(0,(cart[n]||0)+(b.dataset.a=="p"?1:-1));if(!cart[n])delete cart[n];q(n);bar();});}
+function bar(){const t=Object.values(cart).reduce((a,b)=>a+b,0);$("#bar").style.display=t?"block":"none";$("#open").textContent=`مراجعة الطلب (${t})`;}
+$("#open").onclick=()=>{$("#list").innerHTML=Object.entries(cart).map(([n,v])=>`<li>${n} × ${v}</li>`).join("");$("#dlg").showModal();};
+$("#cl").onclick=()=>$("#dlg").close();
+$("#go").onclick=()=>{let t="مرحبا مصنع أولاد شبانه، عايز أطلب:\n"+Object.entries(cart).map(([n,v])=>`- ${n} × ${v}`).join("\n");
+ const nm=$("#nm").value.trim(),ad=$("#ad").value.trim();if(nm)t+="\nالاسم: "+nm;if(ad)t+="\nالعنوان: "+ad;
+ location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(t);};
+const PHOTOS=window.IMG||{};
+render();
+if(PHOTOS.logo)document.getElementById("lg").src=PHOTOS.logo;
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+</script></body></html>
