@@ -50,7 +50,7 @@ dialog input,dialog textarea{width:100%;font:inherit;font-size:16px;padding:10px
 العنوان: كفر الشيخ - إسحاقة · يوجد توصيل داخل كفر الشيخ</div>
 <div class="bar" id="bar"><button id="open"></button></div>
 <dialog id="dlg"><h3>مراجعة الطلب</h3><ul id="list"></ul>
-<input id="nm" placeholder="الاسم"><textarea id="ad" rows="2" placeholder="العنوان (داخل كفر الشيخ)"></textarea>
+<input id="nm" placeholder="الاسم"><input id="ph" type="tel" inputmode="tel" placeholder="رقم التليفون (اختياري)"><input id="ar" placeholder="المنطقة (اختياري)"><textarea id="ad" rows="2" placeholder="العنوان (داخل كفر الشيخ)"></textarea>
 <div class="row"><button class="cl" id="cl">رجوع</button><button class="go" id="go">إرسال الطلب على واتساب</button></div></dialog>
 <script src="data1.js"></script><script src="data2.js"></script>
 <script>
@@ -81,8 +81,8 @@ function q(n){const el=document.querySelector(`.qty[data-n="${n}"]`);const v=car
 function bar(){const t=Object.values(cart).reduce((a,b)=>a+b,0);$("#bar").style.display=t?"block":"none";$("#open").textContent=`مراجعة الطلب (${t})`;}
 $("#open").onclick=()=>{$("#list").innerHTML=Object.entries(cart).map(([n,v])=>`<li>${n} × ${v}</li>`).join("");$("#dlg").showModal();};
 $("#cl").onclick=()=>$("#dlg").close();
-$("#go").onclick=()=>{let t="مرحبا مصنع أولاد شبانه، عايز أطلب:\n"+Object.entries(cart).map(([n,v])=>`- ${n} × ${v}`).join("\n");
- const nm=$("#nm").value.trim(),ad=$("#ad").value.trim();if(nm)t+="\nالاسم: "+nm;if(ad)t+="\nالعنوان: "+ad;
+$("#go").onclick=()=>{let t="🛒 طلب جديد من التطبيق\nمرحبا مصنع أولاد شبانه، عايز أطلب:\n"+Object.entries(cart).map(([n,v])=>`- ${n} × ${v}`).join("\n");
+ const nm=$("#nm").value.trim(),ad=$("#ad").value.trim();if(nm)t+="\nالاسم: "+nm;if(ad)t+="\nالعنوان: "+ad;const ph=$("#ph").value.trim(),ar=$("#ar").value.trim();if(ph)t+="\nالتليفون: "+ph;if(ar)t+="\nالمنطقة: "+ar;
  location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(t);};
 const PHOTOS=window.IMG||{};
 render();
