@@ -18,7 +18,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.9}
 .chip.on{background:var(--p);color:#fff}
 .sec{padding:8px 12px}
 .sec h2{font-size:19px;color:var(--p);margin:14px 4px 8px;border-right:4px solid var(--g);padding-right:8px}
-.hero{border-radius:14px;overflow:hidden;aspect-ratio:16/10;margin-bottom:8px}.hero img{width:100%;height:100%;object-fit:cover;display:block}.list{display:flex;flex-direction:column;gap:8px}.it{background:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 1px 3px #0002}.it b{font-size:15px}.it .qty{margin:0;flex:0 0 auto;min-width:130px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{position:relative;border:2px solid var(--g);box-shadow:0 0 0 4px var(--p);border-radius:14px;overflow:hidden;aspect-ratio:16/10;margin-bottom:8px}.hero>img:first-child{width:100%;height:100%;object-fit:cover;display:block}.hv{position:absolute;inset:0;background:linear-gradient(to top,#07322Fee 0%,#07322F99 30%,transparent 60%)}.hl{position:absolute;top:8px;left:8px;width:48px;height:48px;border-radius:50%;border:2px solid var(--g);background:#f3e6c4;object-fit:cover}.ht{position:absolute;bottom:0;inset-inline:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-end;color:var(--g)}.ht span{font-size:24px;font-weight:700}.ht small{color:#fff;font-size:12px}.list{display:flex;flex-direction:column;gap:8px}.it{background:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 1px 3px #0002}.it b{font-size:15px}.it .qty{margin:0;flex:0 0 auto;min-width:130px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px #0002;display:flex;flex-direction:column}
 .ph{aspect-ratio:1/1;background:linear-gradient(135deg,var(--p2),var(--p));display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--g)}
 .ph img{width:100%;height:100%;object-fit:cover}
@@ -70,7 +70,7 @@ const cart={};
 const $=s=>document.querySelector(s);
 function render(){
  $("#chips").innerHTML=CATS.map((c,i)=>`<button class="chip" data-i="${i}">${c[0]}</button>`).join("");
- $("#main").innerHTML=CATS.map((c,i)=>`<section class="sec" id="s${i}"><h2>${c[0]}</h2>${PHOTOS[c[0]]?`<div class="hero"><img src="${PHOTOS[c[0]]}" alt="${c[0]}" loading="lazy"></div>`:""}<div class="list">`+c[2].map(n=>`<div class="it"><b>${n}</b><div class="qty" data-n="${n}"></div></div>`).join("")+`</div></section>`).join("");
+ $("#main").innerHTML=CATS.map((c,i)=>`<section class="sec" id="s${i}"><h2>${c[0]}</h2>${PHOTOS[c[0]]?`<div class="hero"><img src="${PHOTOS[c[0]]}" alt="${c[0]}" loading="lazy"><div class="hv"></div><img class="hl" src="${PHOTOS.logo}" alt=""><div class="ht"><span>${c[0]}</span><small>مصنع أولاد شبانه</small></div></div>`:""}<div class="list">`+c[2].map(n=>`<div class="it"><b>${n}</b><div class="qty" data-n="${n}"></div></div>`).join("")+`</div></section>`).join("");
  CATS.forEach(c=>c[2].forEach(n=>q(n)));
  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.getElementById("s"+b.dataset.i).scrollIntoView({behavior:"smooth",block:"start"});});
 }
