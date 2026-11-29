@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Sound credits: real animal recordings from Mixkit (Mixkit Free License), Freesound via Openverse (CC0 / CC BY), Wikimedia Commons (public domain / CC0 / CC BY-SA). CC BY-SA 4.0: "File:Single Cow Moo.ogg" (cow), "File:Rooster crowing.ogg" (rooster). CC BY-SA 3.0: "Anas platyrhynchos - Mallard XC62258" (duck). Giraffe, turtle and swan use a synthesized fallback. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -27,10 +28,28 @@
 <div class="top"><h1>دوسي على الحيوان 🐾</h1><a class="home" href="index.html">🏠</a></div>
 <div id="app"></div>
 <div id="big"><div class="bemo" id="bigEmo"></div><div class="bname" id="bigName"></div></div>
+<script src="aw-names1.js"></script>
+<script src="aw-names2.js"></script>
+<script src="aw-snd1.js"></script>
+<script src="aw-snd2.js"></script>
 <script>
 let AC;
 function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC; }
-function say(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='ar-EG'; u.rate=.85; u.pitch=1.25; speechSynthesis.speak(u); }catch(e){} }
+const NAMES=window.NAMES||{}, SND=window.SND||{};
+const cache={};
+function dec(id,data){ if(cache[id]) return cache[id];
+  const b=atob(data.split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  cache[id]=new Promise((res,rej)=>{ const p=ac().decodeAudioData(u.buffer,res,rej); if(p&&p.catch)p.catch(rej); }); return cache[id]; }
+function bufPlay(b,when){ const c=ac(), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(c.currentTime+when); return b.duration; }
+let curTok=0;
+async function speak(k){
+  const tok=++curTok; ac();
+  let nd=0.2;
+  try{ const nb=await dec('n'+k,NAMES[k]); if(tok!==curTok)return; nd=bufPlay(nb,0)+.15; }catch(e){}
+  if(SND[k]){ try{ const sb=await dec('s'+k,SND[k]); if(tok!==curTok)return; bufPlay(sb,nd); return; }catch(e){} }
+  setTimeout(()=>{ if(tok===curTok){ try{S[k]();}catch(e){} } }, nd*1000);
+}
+document.addEventListener('pointerdown',()=>{ try{ac();}catch(e){} },{once:true});
 function tone(type,f0,f1,dur,vol,when=0,vib=0){
   const c=ac(),t=c.currentTime+when;
   const o=c.createOscillator(),g=c.createGain();
@@ -89,7 +108,7 @@ const S={
 const sections=[
   ['حيوانات المزرعة 🚜',[
     ['cat','🐱','قطة'],['dog','🐶','كلب'],['cow','🐮','بقرة'],['horse','🐴','حصان'],
-    ['sheep','🐑','خروف'],['goat','🐐','ماعز'],['chicken','🐔','فرخة'],['rooster','🐓','ديك'],['duck','🦆','بطّة'],['goose','🪿','أوزة']
+    ['sheep','🐑','خروف'],['goat','🐐','معزة'],['chicken','🐔','فرخة'],['rooster','🐓','ديك'],['duck','🦆','بطّة'],['goose','🪿','وزّة']
   ]],
   ['حيوانات الغابة 🌴',[
     ['lion','🦁','أسد'],['tiger','🐯','نمر'],['elephant','🐘','فيل'],['giraffe','🦒','زرافة'],
@@ -114,7 +133,7 @@ sections.forEach(([title,list])=>{
     d.innerHTML='<span class="emo">'+emo+'</span><span class="name">'+name+'</span>';
     d.addEventListener('pointerdown',()=>{
       d.classList.remove('wiggle'); void d.offsetWidth; d.classList.add('wiggle');
-      S[k](); say(name);
+      speak(k);
       document.getElementById('bigEmo').textContent=emo;
       document.getElementById('bigName').textContent=name;
       big.style.display='flex';
