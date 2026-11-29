@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ff8fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ألعاب سيليا">
+
 <title>ألعاب سيليا 💕</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -20,6 +28,9 @@
   #hub .card:active { transform:scale(.93); }
   #hub .emo { font-size:clamp(44px,13vw,72px); line-height:1; }
   #hub .name { font-size:clamp(17px,4.5vw,24px); font-weight:bold; color:#343a40; }
+  #hub .install { margin-top:20px; border:none; border-radius:22px; padding:14px 24px; font-family:inherit; font-size:clamp(15px,4vw,19px); font-weight:bold; color:#fff; background:linear-gradient(135deg,#f06595,#7048e8); box-shadow:0 6px 0 rgba(0,0,0,.16), 0 10px 22px rgba(112,72,232,.25); cursor:pointer; }
+  #hub .install:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.16); }
+  #hub .installed { margin-top:16px; font-size:clamp(13px,3.5vw,16px); color:#7048e8; font-weight:bold; }
   /* bubbles */
   #bubbles { background:linear-gradient(180deg,#a5d8ff,#e7f5ff 60%,#fff0f6); touch-action:none; }
   .bubble { position:absolute; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.25) 45%, rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.7); box-shadow:inset -6px -6px 14px rgba(140,190,255,.35); cursor:pointer; will-change:transform; }
@@ -70,6 +81,8 @@
     <div class="card" data-g="colors"><span class="emo">🌈</span><span class="name">الألوان</span></div>
     <div class="card" data-g="piano"><span class="emo">🎹</span><span class="name">البيانو</span></div>
   </div>
+  <button id="installBtn" class="install" hidden>📲 ثبّتي اللعبة على الموبايل</button>
+  <div id="installedNote" class="installed" hidden>✅ اللعبة متثبتة على الشاشة</div>
 </div>
 
 <div class="screen" id="bubbles">
@@ -228,6 +241,32 @@ notes.forEach(([f,color,emo])=>{
   });
   keys.appendChild(k);
 });
+</script>
+
+<script>
+(function(){
+  var btn = document.getElementById('installBtn');
+  var note = document.getElementById('installedNote');
+  var deferred = null;
+  var standalone = false;
+  try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch(e){}
+  if (standalone) { btn.hidden = true; note.hidden = false; }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e; btn.hidden = false;
+  });
+  btn.addEventListener('click', function(){
+    if (!deferred) { return; }
+    deferred.prompt();
+    deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }).catch(function(){});
+  });
+  window.addEventListener('appinstalled', function(){ btn.hidden = true; note.hidden = false; });
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>
