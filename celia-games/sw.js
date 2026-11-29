@@ -1,5 +1,5 @@
 /* ألعاب سيليا - service worker: يخزن كل حاجة عشان تشتغل من غير نت */
-const CACHE = 'celia-games-v2';
+const CACHE = 'celia-games-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
+  './color-names.js',
   './aw-names1.js',
   './aw-names2.js',
   './aw-snd1.js',
