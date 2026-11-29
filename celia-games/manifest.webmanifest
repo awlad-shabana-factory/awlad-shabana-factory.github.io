@@ -1,0 +1,43 @@
+{
+  "id": "/celia-games/",
+  "name": "ألعاب سيليا",
+  "short_name": "ألعاب سيليا",
+  "description": "ألعاب مسلية لسيليا: عالم الحيوانات، فقاعات، ألوان، بيانو. تشتغل من غير نت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "portrait",
+  "background_color": "#fff0f6",
+  "theme_color": "#ff8fbf",
+  "categories": [
+    "games",
+    "education",
+    "kids"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
