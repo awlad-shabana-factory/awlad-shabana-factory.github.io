@@ -31,13 +31,15 @@
   #hub .install { margin-top:20px; border:none; border-radius:22px; padding:14px 24px; font-family:inherit; font-size:clamp(15px,4vw,19px); font-weight:bold; color:#fff; background:linear-gradient(135deg,#f06595,#7048e8); box-shadow:0 6px 0 rgba(0,0,0,.16), 0 10px 22px rgba(112,72,232,.25); cursor:pointer; }
   #hub .install:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.16); }
   #hub .installed { margin-top:16px; font-size:clamp(13px,3.5vw,16px); color:#7048e8; font-weight:bold; }
-  /* bubbles */
-  #bubbles { background:linear-gradient(180deg,#a5d8ff,#e7f5ff 60%,#fff0f6); touch-action:none; }
-  .bubble { position:absolute; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.25) 45%, rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.7); box-shadow:inset -6px -6px 14px rgba(140,190,255,.35); cursor:pointer; will-change:transform; }
-  .pop { animation:pop .18s forwards; }
-  @keyframes pop { to { transform:scale(1.6); opacity:0; } }
-  .spark { position:absolute; font-size:26px; pointer-events:none; animation:spark .5s forwards; z-index:40; }
-  @keyframes spark { to { transform:translateY(-46px) scale(1.6); opacity:0; } }
+  /* balloons */
+  #bubbles { background:linear-gradient(180deg,#cfe9ff,#eaf6ff 55%,#fff0f6); touch-action:none; }
+  .balloon { position:absolute; cursor:pointer; will-change:transform; }
+  .balloon .body { position:relative; width:100%; aspect-ratio:.84; border-radius:50% 50% 48% 48% / 55% 55% 45% 45%; box-shadow:inset -9px -11px 18px rgba(0,0,0,.16), inset 7px 8px 14px rgba(255,255,255,.45); }
+  .balloon .body::after { content:''; position:absolute; left:24%; top:15%; width:20%; height:24%; background:rgba(255,255,255,.7); border-radius:50%; filter:blur(.5px); }
+  .balloon .knot { position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:9px solid rgba(0,0,0,.22); }
+  .balloon .string { position:absolute; left:50%; top:100%; width:2px; height:30px; background:rgba(90,90,120,.3); transform:translateX(-50%); border-radius:2px; }
+  .pop { animation:pop .22s forwards; }
+  @keyframes pop { to { transform:scale(1.45); opacity:0; } }
   #bubbles .hint { position:absolute; bottom:14px; width:100%; text-align:center; color:#1c7ed6; font-size:20px; font-weight:bold; text-shadow:1px 1px 0 #fff; pointer-events:none; }
   /* animals + colors shared */
   .gtop { width:100%; display:flex; align-items:center; justify-content:center; padding:16px 14px 10px; }
@@ -76,7 +78,7 @@
   <h1>🎀 ألعاب سيليا 🎀</h1>
   <p class="sub">دوسي على اللعبة اللي تعجبك</p>
   <div class="grid">
-    <div class="card" data-g="bubbles"><span class="emo">🫧</span><span class="name">فقاعات</span></div>
+    <div class="card" data-g="bubbles"><span class="emo">🎈</span><span class="name">بالونات</span></div>
     <div class="card" onclick="location.href='animal-world.html'"><span class="emo">🦁</span><span class="name">عالم الحيوانات</span></div>
     <div class="card" data-g="colors"><span class="emo">🌈</span><span class="name">الألوان</span></div>
     <div class="card" data-g="piano"><span class="emo">🎹</span><span class="name">البيانو</span></div>
@@ -87,7 +89,7 @@
 
 <div class="screen" id="bubbles">
   <button class="homebtn" data-h="1">🏠</button>
-  <div class="hint">دوسي على الفقاعات 🫧</div>
+  <div class="hint">دوسي على البالونات 🎈</div>
 </div>
 
 <div class="screen" id="animals">
@@ -109,10 +111,23 @@
   <div class="keys" id="keys"></div>
 </div>
 
+<script src="color-names.js"></script>
 <script>
 let AC;
 function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC; }
 function say(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='ar-EG'; u.rate=.85; u.pitch=1.25; speechSynthesis.speak(u); }catch(e){} }
+const CLIPS={};
+function playClip(src){
+  try{
+    let a=CLIPS[src];
+    if(!a){ a=new Audio(src); a.preload='auto'; CLIPS[src]=a; }
+    a.currentTime=0; a.play().catch(function(){});
+  }catch(e){}
+}
+function speakColor(key,name){
+  const src=(window.COLORNAMES||{})[key];
+  if(src){ playClip(src); } else { say(name); }
+}
 function tone(type,f0,f1,dur,vol,when=0,vib=0){
   const c=ac(),t=c.currentTime+when;
   const o=c.createOscillator(),g=c.createGain();
@@ -138,35 +153,72 @@ function show(id){ screens.forEach(s=>s.classList.toggle('active', s.id===id)); 
 document.querySelectorAll('#hub .card').forEach(c=>c.addEventListener('click',()=>show(c.dataset.g)));
 document.querySelectorAll('.homebtn').forEach(b=>b.addEventListener('click',()=>show('hub')));
 
-/* bubbles */
+/* balloons */
 const bub=document.getElementById('bubbles');
+const BALLOON_COLORS=['#fa5252','#ff922b','#fcc419','#51cf66','#20c997','#339af0','#4c6ef5','#9775fa','#f06595','#e64980','#22b8cf','#94d82d'];
 let pops=0;
-function popSound(){ const f=700+Math.random()*400; tone('sine',f,120,.12,.25); }
-function spawn(){
+function popSound(){
+  const c=ac(), t=c.currentTime;
+  const base=250+Math.random()*300;
+  const dur=.10+Math.random()*.09;
+  const n=Math.floor(c.sampleRate*(dur+.05));
+  const buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++){ const k=1-i/n; d[i]=(Math.random()*2-1)*k*k; }
+  const s=c.createBufferSource(); s.buffer=buf;
+  const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=900+Math.random()*2300; f.Q.value=.7+Math.random()*1.8;
+  const g=c.createGain();
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.38,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+dur+.05);
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  const o=c.createOscillator(), og=c.createGain();
+  o.type=Math.random()<.5?'sine':'triangle';
+  o.frequency.setValueAtTime(base,t);
+  o.frequency.exponentialRampToValueAtTime(base*(.3+Math.random()*.35),t+dur);
+  og.gain.setValueAtTime(.0001,t); og.gain.exponentialRampToValueAtTime(.28,t+.012); og.gain.exponentialRampToValueAtTime(.001,t+dur+.06);
+  o.connect(og); og.connect(c.destination); o.start(t); o.stop(t+dur+.1);
+  if(Math.random()<.4) tone('sine',650+Math.random()*900,180+Math.random()*220,.08,.15,.02);
+}
+function spawnBalloon(){
   if(!bub.classList.contains('active')) return;
-  const b=document.createElement('div'); b.className='bubble';
-  const s=60+Math.random()*90;
-  b.style.width=s+'px'; b.style.height=s+'px';
+  if(bub.querySelectorAll('.balloon').length>16) return;
+  const s=52+Math.random()*48;
+  const col=BALLOON_COLORS[Math.floor(Math.random()*BALLOON_COLORS.length)];
+  const b=document.createElement('div'); b.className='balloon';
+  b.style.width=s+'px';
+  b.innerHTML='<div class="body" style="background:'+col+'"><div class="knot" style="border-top-color:'+col+'"></div><div class="string"></div></div>';
   b.style.left=(Math.random()*(innerWidth-s))+'px';
-  b.style.top=innerHeight+'px';
+  b.style.top=(innerHeight+10)+'px';
   bub.appendChild(b);
-  const anim=b.animate([{transform:'translateY(0)'},{transform:'translateY(-'+(innerHeight+s+40)+'px)'}],{duration:5000+Math.random()*4000,easing:'linear'});
+  const dist=innerHeight+s+140;
+  const sway=12+Math.random()*26;
+  const anim=b.animate([
+    {transform:'translate(0,0) rotate(-2deg)'},
+    {transform:'translate('+sway+'px,'+(-dist*.33)+'px) rotate(3deg)'},
+    {transform:'translate('+(-sway)+'px,'+(-dist*.66)+'px) rotate(-3deg)'},
+    {transform:'translate('+(sway*.7)+'px,'+(-dist)+'px) rotate(2deg)'}
+  ],{duration:6000+Math.random()*5000,easing:'linear'});
   anim.onfinish=()=>b.remove();
   b.addEventListener('pointerdown',e=>{
     e.preventDefault();
-    if(b.classList.contains('pop'))return;
+    if(b.classList.contains('pop')) return;
     anim.cancel(); b.classList.add('pop'); popSound(); pops++;
-    const r=b.getBoundingClientRect();
-    for(let i=0;i<3;i++){
-      const sp=document.createElement('div'); sp.className='spark'; sp.textContent=['✨','⭐','💫'][i];
-      sp.style.left=(r.left+r.width/2+(i-1)*24)+'px'; sp.style.top=(r.top+r.height/2)+'px';
-      bub.appendChild(sp); setTimeout(()=>sp.remove(),520);
+    const r=b.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    for(let i=0;i<7;i++){
+      const p=document.createElement('div');
+      const sz=7+Math.random()*6;
+      p.style.cssText='position:absolute;width:'+sz+'px;height:'+sz+'px;border-radius:50%;pointer-events:none;z-index:40;background:'+(i%2?col:'#ffffff');
+      p.style.left=cx+'px'; p.style.top=cy+'px';
+      bub.appendChild(p);
+      const ang=Math.random()*Math.PI*2, rad=38+Math.random()*70;
+      p.animate([
+        {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+        {transform:'translate('+(Math.cos(ang)*rad-4)+'px,'+(Math.sin(ang)*rad-4)+'px) scale(.15)',opacity:0}
+      ],{duration:420+Math.random()*260,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>p.remove();
     }
-    setTimeout(()=>b.remove(),200);
+    setTimeout(()=>b.remove(),240);
     if(pops%10===0) say(['برافو!','جميل!','يا سلام!','شاطرة!'][pops/10%4|0]);
   });
 }
-setInterval(spawn,700);
+setInterval(spawnBalloon,650);
 
 /* animals */
 const sounds={
@@ -198,19 +250,19 @@ animals.forEach(([k,emo,name])=>{
 const penta=[523.25,587.33,659.25,783.99,880,1046.5];
 function chime(i){ [0,.12,.24].forEach((d,j)=>{ tone('sine',penta[(i+j)%penta.length],0,.5,.22,d); }); }
 const colors=[
-  ['أحمر','#fa5252','🍎'],['أزرق','#339af0','💧'],['أصفر','#fcc419','🌞'],
-  ['أخضر','#51cf66','🍀'],['برتقالي','#ff922b','🍊'],['بنفسجي','#9775fa','🍇'],
-  ['بينك','#f783ac','🌸'],['بني','#a0795a','🧸'],['سماوي','#66d9e8','🦋']
+  ['red','أحمر','#fa5252','🍎'],['blue','أزرق','#339af0','💧'],['yellow','أصفر','#fcc419','🌞'],
+  ['green','أخضر','#51cf66','🍀'],['orange','برتقاني','#ff922b','🍊'],['purple','بنفسجي','#9775fa','🍇'],
+  ['pink','بمبي','#f783ac','🌸'],['brown','بني','#a0795a','🧸'],['sky','لبني','#66d9e8','🦋']
 ];
 const cg=document.getElementById('colorGrid'), flash=document.getElementById('flash');
-colors.forEach(([name,hex,emo],i)=>{
+colors.forEach(([key,name,hex,emo],i)=>{
   const d=document.createElement('div'); d.className='dot'; d.style.background=hex; d.textContent=emo;
   d.addEventListener('pointerdown',()=>{
     chime(i);
     flash.style.background=hex; flash.style.display='flex';
     document.getElementById('flashName').textContent=name;
     document.getElementById('flashEmo').textContent=emo;
-    say(name);
+    speakColor(key,name);
     clearTimeout(flash._t); flash._t=setTimeout(()=>flash.style.display='none',1400);
   });
   cg.appendChild(d);
