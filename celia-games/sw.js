@@ -1,5 +1,5 @@
 /* ألعاب سيليا - service worker: يخزن كل حاجة عشان تشتغل من غير نت */
-const CACHE = 'celia-games-v1';
+const CACHE = 'celia-games-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -53,17 +53,13 @@ self.addEventListener('fetch', event => {
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      const cached = await caches.match(req, { ignoreSearch: true });
-      if (cached) {
-        fetch(req).then(r => putIfOk(req, r)).catch(() => {});
-        return cached;
-      }
       try {
         const res = await fetch(req);
         putIfOk(req, res);
         return res;
       } catch (e) {
-        return (await caches.match('./index.html')) || Response.error();
+        return (await caches.match(req, { ignoreSearch: true })) ||
+               (await caches.match('./index.html')) || Response.error();
       }
     })());
     return;
