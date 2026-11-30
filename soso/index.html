@@ -122,6 +122,11 @@
                 cursor:pointer; }
   #installBtn:active { transform:scale(.95); }
   #installBtn[hidden] { display:none; }
+  /* ---------- شروق الشمس في البداية ---------- */
+  #dawn { position:fixed; inset:0; pointer-events:none; z-index:6; opacity:0;
+          transition:opacity 1.7s ease;
+          background:linear-gradient(180deg, rgba(255,168,92,.55) 0%, rgba(140,90,150,.42) 55%, rgba(40,40,80,.45) 100%); }
+  body.dawn #dawn { opacity:1; }
 </style>
 </head>
 <body>
@@ -164,6 +169,7 @@
 </div>
 
 <div id="fx"></div>
+<div id="dawn"></div>
 <div id="night"></div>
 <div id="zzz">💤</div>
 
@@ -199,29 +205,32 @@
   <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
 </div>
 
-<script src="scene.js?v=21"></script>
-<script src="clips-i1.js?v=21"></script>
-<script src="clips-i2.js?v=21"></script>
-<script src="clips-f1.js?v=21"></script>
-<script src="clips-f2.js?v=21"></script>
-<script src="clips-d1.js?v=21"></script>
-<script src="clips-d2.js?v=21"></script>
-<script src="clips-s1.js?v=21"></script>
-<script src="clips-s2.js?v=21"></script>
-<script src="clips-h1.js?v=21"></script>
-<script src="clips-h2.js?v=21"></script>
-<script src="clips-o1.js?v=21"></script>
-<script src="clips-o2.js?v=21"></script>
-<script src="clips-w1.js?v=21"></script>
-<script src="clips-w2.js?v=21"></script>
-<script src="clips-l1.js?v=21"></script>
-<script src="clips-l2.js?v=21"></script>
-<script src="clips-y1.js?v=21"></script>
-<script src="clips-y2.js?v=21"></script>
-<script src="clips.js?v=21"></script>
-<script src="clip.js?v=21"></script>
-<script src="duck-voice.js?v=21"></script>
-<script src="duck.js?v=21"></script>
+<script src="scene.js?v=22"></script>
+<script src="scene2.js?v=22"></script>
+<script src="clips-i1.js?v=22"></script>
+<script src="clips-i2.js?v=22"></script>
+<script src="clips-f1.js?v=22"></script>
+<script src="clips-f2.js?v=22"></script>
+<script src="clips-d1.js?v=22"></script>
+<script src="clips-d2.js?v=22"></script>
+<script src="clips-s1.js?v=22"></script>
+<script src="clips-s2.js?v=22"></script>
+<script src="clips-h1.js?v=22"></script>
+<script src="clips-h2.js?v=22"></script>
+<script src="clips-o1.js?v=22"></script>
+<script src="clips-o2.js?v=22"></script>
+<script src="clips-w1.js?v=22"></script>
+<script src="clips-w2.js?v=22"></script>
+<script src="clips-l1.js?v=22"></script>
+<script src="clips-l2.js?v=22"></script>
+<script src="clips-y1.js?v=22"></script>
+<script src="clips-y2.js?v=22"></script>
+<script src="clips-k1.js?v=22"></script>
+<script src="clips-k2.js?v=22"></script>
+<script src="clips.js?v=22"></script>
+<script src="clip.js?v=22"></script>
+<script src="duck-voice.js?v=22"></script>
+<script src="duck.js?v=22"></script>
 <script>
 (function(){
   var b = document.getElementById('installBtn');
