@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>سوسو وبطّتها 🩷</title>
+<meta name="theme-color" content="#8ed1ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/webp" href="icon-192.webp">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="سوسو وبطّتها">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; }
+  body { font-family:'Segoe UI',Tahoma,Arial,sans-serif; background:#8ed1ff; user-select:none; }
+
+  /* ---------- المشهد ---------- */
+  #stage { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+           width:max(100vw, calc(100vh * 0.5628)); width:max(100vw, calc(100svh * 0.5628));
+           aspect-ratio:810/1439; height:auto; }
+  #scene { position:absolute; inset:0; background:#bfe9ff center/cover no-repeat;
+           transform-origin:50% 62%; animation:breathe 5s ease-in-out infinite alternate; }
+  @keyframes breathe { from { transform:scale(1); } to { transform:scale(1.012); } }
+  #scene { animation: breathe 5s ease-in-out infinite alternate, sway 8s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { rotate:-0.45deg; } 50% { rotate:0.45deg; } }
+  #scene.pulse { animation:pulseA .5s ease-out; }
+  @keyframes pulseA { 40% { transform:scale(1.045); } }
+  #scene.jump { animation:jumpA .65s ease-out; }
+  @keyframes jumpA { 35% { transform:translateY(-2.4%) scale(1.03); } 70% { transform:translateY(.7%) scale(1.005); } }
+  #scene.tilt { animation:tiltA .75s ease-in-out; }
+  @keyframes tiltA { 30% { transform:rotate(-1.5deg) scale(1.02); } 65% { transform:rotate(1deg) scale(1.01); } }
+  body.night #scene { filter:brightness(.5) saturate(.8) hue-rotate(-10deg); }
+
+  /* ---------- وش البطّة المتحرك ---------- */
+  #face { position:absolute; inset:0; pointer-events:none; z-index:7; }
+  .lid { position:absolute; border-radius:50% 50% 44% 44% / 54% 54% 46% 46%;
+         background:linear-gradient(180deg,#ffe247 0%,#ffdc22 60%,#f3c616 100%);
+         transform:scaleY(0); transform-origin:50% 0%;
+         transition:transform .07s ease-out; will-change:transform; }
+  .lid::after { content:''; position:absolute; left:8%; right:8%; bottom:0; height:4px;
+                background:rgba(120,78,0,.42); border-radius:50%; filter:blur(.5px); }
+  #mouth { position:absolute; left:40.5%; top:47.6%; width:16.5%; height:7.6%;
+           transform:scaleY(.08); transform-origin:50% 0%; will-change:transform;
+           background:radial-gradient(ellipse at 50% 25%,#3d0b0e 0%,#6d1518 55%,#932324 100%);
+           border-radius:50% 50% 48% 48% / 46% 46% 54% 54%;
+           box-shadow:inset 0 -5px 9px rgba(0,0,0,.4); }
+
+  /* ---------- نقاط اللمس ---------- */
+  .hs { position:absolute; border-radius:50%; cursor:pointer; z-index:5; }
+  .hs:active { background:rgba(255,255,255,.12); }
+
+  /* ---------- إكسسوارات ---------- */
+  .acc { position:absolute; pointer-events:none; opacity:0; transition:opacity .35s; z-index:6; }
+  .acc.show { opacity:1; }
+  #accHearts { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .35s; z-index:6; }
+  #accHearts.show { opacity:1; }
+  .heart { position:absolute; font-size:26px; animation:floatUp 2.6s ease-in-out infinite; }
+  @keyframes floatUp { 50% { transform:translateY(-14px) scale(1.12); } }
+
+  /* ---------- فقاعة الكلام ---------- */
+  #bubble { position:absolute; left:50%; top:3.5%; transform:translateX(-50%) scale(.85);
+            background:#fff; color:#d6336c; font-weight:bold; font-size:17px; padding:10px 18px;
+            border-radius:22px; box-shadow:0 8px 20px rgba(0,0,0,.16); white-space:nowrap;
+            opacity:0; transition:opacity .2s, transform .2s; z-index:8; pointer-events:none; }
+  #bubble.show { opacity:1; transform:translateX(-50%) scale(1); }
+
+  /* ---------- المؤثرات ---------- */
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:12; }
+  .bub { position:absolute; border-radius:50%; background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.85); }
+  .drop { position:absolute; width:10px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#7fd4ff; }
+  .spark { position:absolute; font-size:22px; }
+
+  /* ---------- الشريط السفلي ---------- */
+  #items { position:fixed; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:min(3.4vw,14px); z-index:20; padding:0 8px; }
+  .item { width:min(15vw,66px); height:min(15vw,66px); border-radius:50%; border:none; background:#fff; box-shadow:0 5px 0 rgba(0,0,0,.13), 0 8px 16px rgba(0,0,0,.12); font-size:min(7.5vw,32px); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .08s; }
+  .item:active { transform:scale(.9); }
+  .item.on { background:#ffe066; box-shadow:0 0 0 4px #ffd43b, 0 5px 0 rgba(0,0,0,.13); }
+
+  /* ---------- اختيار الأكل ---------- */
+  #foodPicker { position:fixed; left:50%; bottom:calc(10px + min(15vw,66px) + 16px); transform:translateX(-50%) translateY(10px); background:#fff; border-radius:26px; padding:10px 14px; display:none; gap:14px; box-shadow:0 10px 24px rgba(0,0,0,.18); z-index:30; }
+  #foodPicker.show { display:flex; }
+  #foodPicker button { width:64px; height:64px; border-radius:50%; border:3px solid #ffe3ef; background:#fff; font-size:32px; cursor:pointer; }
+
+  /* ---------- ميكروفون ---------- */
+  #micBadge { position:fixed; top:12px; left:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.92); border:3px solid #adb5bd; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
+  #micBadge.on { border-color:#40c057; animation:micPulse 1.8s ease-in-out infinite; }
+  #micBadge.hear { border-color:#fd7e14; background:#fff4e6; }
+  #micBadge.off { border-color:#adb5bd; opacity:.75; }
+  @keyframes micPulse { 50% { box-shadow:0 0 0 9px rgba(64,192,87,.16); } }
+
+  /* ---------- شاشة الإذن ---------- */
+  #perm { position:fixed; inset:0; background:rgba(255,255,255,.82); display:none; align-items:center; justify-content:center; z-index:60; padding:18px; }
+  #perm.show { display:flex; }
+  .permCard { background:#fff; border-radius:28px; padding:24px 20px 18px; text-align:center; max-width:340px; box-shadow:0 14px 40px rgba(0,0,0,.18); border:4px solid #ffe3ef; }
+  .permDuck { font-size:54px; line-height:1; margin-bottom:4px; }
+  .permCard h2 { font-size:21px; color:#d6336c; margin-bottom:10px; }
+  .permCard p { font-size:15px; color:#495057; line-height:1.75; margin-bottom:16px; }
+  .permCard button { display:block; width:100%; border:none; border-radius:18px; padding:14px; font-family:inherit; font-size:17px; font-weight:bold; margin-bottom:10px; cursor:pointer; }
+  #permYes { background:linear-gradient(135deg,#f06595,#7048e8); color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.14); }
+  #permNo { background:#f1f3f5; color:#495057; }
+
+  /* ---------- نوم ---------- */
+  #night { position:fixed; inset:0; background:radial-gradient(circle at 50% 30%,#1b2a4a,#0b1226); opacity:0; pointer-events:none; transition:opacity .9s; z-index:10; }
+  body.night #night { opacity:.5; pointer-events:auto; }
+  #zzz { position:fixed; right:28%; top:38%; font-size:32px; opacity:0; z-index:14; }
+  body.night #zzz { opacity:.95; animation:zzz 3s ease-in-out infinite; }
+  @keyframes zzz { 50% { transform:translateY(-18px); opacity:.5; } }
+
+  /* ---------- الرئيسية: ضغط طويل ---------- */
+  #home { position:fixed; top:12px; right:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.9); border:3px solid #fff; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
+  #home svg { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); transform:rotate(-90deg); }
+  #home circle.ring { fill:none; stroke:#40c057; stroke-width:4; stroke-dasharray:132; stroke-dashoffset:132; transition:stroke-dashoffset .1s linear; }
+
+  /* ---------- زر التثبيت ---------- */
+  #home { display:none !important; }
+  #installBtn { position:fixed; top:12px; right:12px; z-index:45; border:none; border-radius:22px;
+                padding:11px 16px; font-family:inherit; font-size:15px; font-weight:bold; color:#fff;
+                background:linear-gradient(135deg,#f06595,#7048e8); box-shadow:0 5px 0 rgba(0,0,0,.14);
+                cursor:pointer; }
+  #installBtn:active { transform:scale(.95); }
+  #installBtn[hidden] { display:none; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="scene">
+    <div class="hs" data-act="bow"    style="left:22%;top:16%;width:40%;height:14%"></div>
+    <div class="hs" data-act="ask"    style="left:22%;top:28%;width:50%;height:28%"></div>
+    <div class="hs" data-act="laugh"  style="left:26%;top:60%;width:42%;height:18%"></div>
+    <div class="hs" data-act="quack"  style="left:20%;top:76%;width:50%;height:12%"></div>
+    <div class="hs" data-act="sun"    style="left:63%;top:2%;width:25%;height:17%"></div>
+    <div class="hs" data-act="lake"   style="left:0%;top:50%;width:32%;height:17%"></div>
+    <div class="hs" data-act="bucket" style="left:0%;top:78%;width:26%;height:12%"></div>
+    <div class="hs" data-act="flower" style="left:82%;top:78%;width:18%;height:11%"></div>
+
+    <svg class="acc" id="accCap" viewBox="0 0 200 120" style="left:26%;top:11%;width:36%">
+      <path d="M20 92 q80 -78 160 0 q-80 -20 -160 0" fill="#4c6ef5"/>
+      <rect x="10" y="84" width="180" height="20" rx="10" fill="#3b5bdb"/>
+      <circle cx="100" cy="24" r="13" fill="#ffd43b"/>
+    </svg>
+    <svg class="acc" id="accCrown" viewBox="0 0 200 120" style="left:28%;top:9%;width:32%">
+      <path d="M20 96 L20 40 L58 70 L100 26 L142 70 L180 40 L180 96 Z" fill="#ffd43b" stroke="#e8a90a" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="100" cy="34" r="9" fill="#f06595"/>
+      <circle cx="42" cy="48" r="8" fill="#74c0fc"/>
+      <circle cx="158" cy="48" r="8" fill="#74c0fc"/>
+    </svg>
+    <div id="accHearts">
+      <span class="heart" style="left:16%;top:34%;animation-delay:0s">💗</span>
+      <span class="heart" style="left:76%;top:30%;animation-delay:.5s">💖</span>
+      <span class="heart" style="left:22%;top:56%;animation-delay:1s">💕</span>
+      <span class="heart" style="left:72%;top:58%;animation-delay:1.5s">💗</span>
+    </div>
+
+    <div id="face">
+      <div id="mouth"></div>
+    </div>
+
+    <div id="bubble"></div>
+  </div>
+</div>
+
+<div id="fx"></div>
+<div id="night"></div>
+<div id="zzz">💤</div>
+
+<div id="micBadge" class="off" title="الميكروفون">🎤</div>
+
+<div id="items">
+  <button class="item" id="waterBtn" title="ميّة">🥤</button>
+  <button class="item" id="foodBtn" title="أكل">🍎</button>
+  <button class="item" id="bathBtn" title="حمام">🛁</button>
+  <button class="item" id="dressBtn" title="شكل جديد">🎀</button>
+  <button class="item" id="sleepBtn" title="نوم">⭐</button>
+</div>
+
+<div id="foodPicker">
+  <button data-food="apple">🍎</button>
+  <button data-food="banana">🍌</button>
+</div>
+
+<div id="perm">
+  <div class="permCard">
+    <div class="permDuck">🦆</div>
+    <h2>خلّي لولو تسمعك</h2>
+    <p id="permMsg">لولو بتحب تسمع صوتك، وبعد ما تخلصي كلام بتردّده بصوت مضحك. محتاجة إذن الميكروفون مرة واحدة بس.</p>
+    <button id="permYes">تمام، اسمعيني 🎤</button>
+    <button id="permNo">مش دلوقتي</button>
+  </div>
+</div>
+
+<button id="installBtn" hidden>ثبّتي اللعبة 📲</button>
+
+<div id="home">
+  <span>🏠</span>
+  <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
+</div>
+
+<script src="scene.js"></script>
+<script src="clips-b.js"></script>
+<script src="clips-i1.js"></script>
+<script src="clips-i2.js"></script>
+<script src="clips-f1.js"></script>
+<script src="clips-f2.js"></script>
+<script src="clips-d1.js"></script>
+<script src="clips-d2.js"></script>
+<script src="clips-s1.js"></script>
+<script src="clips-s2.js"></script>
+<script src="clips.js"></script>
+<script src="clip.js"></script>
+<script src="duck-voice.js"></script>
+<script src="duck.js"></script>
+<script>
+(function(){
+  var b = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); window.__bipe = e; b.hidden = false;
+  });
+  b.addEventListener('click', function(){
+    if (window.__bipe) { window.__bipe.prompt(); window.__bipe = null; b.hidden = true; }
+  });
+  window.addEventListener('appinstalled', function(){ b.hidden = true; });
+})();
+</script>
+</body>
+</html>
