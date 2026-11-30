@@ -25,9 +25,9 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,
 #toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#000c;border-radius:20px;padding:10px 18px;font-size:15px;z-index:9;display:none;max-width:90%;text-align:center}
 #st{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;opacity:.5;z-index:4;pointer-events:none}
 </style></head><body>
-<div id="top"><button id="add">➕ إضافة فيديوهات</button><button id="mute" aria-label="الصوت">🔊</button></div>
+<div id="top"><button id="add">➕ إضافة فيديوهات</button><button id="inst2" style="display:none">📲 تثبيت</button><button id="mute" aria-label="الصوت">🔊</button></div>
 <div id="feed"></div>
-<div id="empty"><h1>🎬 ريلزي</h1><p>فيديوهاتك أنت، من غير إعلانات.<br>الفيديوهات بتتخزن على موبايلك بس<br>وما بتترفعش على أي حتة.</p><button id="add2">➕ ضيف فيديوهاتك</button><p id="est" style="font-size:13px"></p></div>
+<div id="empty"><h1>🎬 ريلزي</h1><p>فيديوهاتك أنت، من غير إعلانات.<br>الفيديوهات بتتخزن على موبايلك بس<br>وما بتترفعش على أي حتة.</p><button id="add2">➕ ضيف فيديوهاتك</button><button id="inst" style="display:none;background:#2a2a35">📲 ثبّت التطبيق</button><p id="ios" style="display:none;font-size:14px;line-height:1.7"></p><p id="offl" style="font-size:13px;opacity:.6">✅ بيشتغل بدون نت بعد أول فتح</p><p id="est" style="font-size:13px"></p></div>
 <input id="pick" type="file" accept="video/*" multiple hidden>
 <div id="toast"></div><div id="st"></div>
 <script>
@@ -73,6 +73,12 @@ document.addEventListener('pointerdown',function(){unlock()},{once:true});
 document.addEventListener('visibilitychange',function(){if(document.hidden){document.querySelectorAll('video').forEach(function(v){v.pause()})}else if(cur)play(cur)});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){if(e&&e.quota)$('est').textContent='المساحة المتاحة تقريبًا: '+Math.round((e.quota-e.usage)/1048576/1024*10)/10+' جيجا'}).catch(function(){});
+var dp=null,stand=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!stand){$('inst').style.display='';$('inst2').style.display=''}});
+window.addEventListener('appinstalled',function(){dp=null;$('inst').style.display='none';$('inst2').style.display='none';say('اتثبت التطبيق ✅')});
+$('inst').onclick=$('inst2').onclick=function(e){e.stopPropagation();if(!dp){say('من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»',5000);return}dp.prompt();dp.userChoice.then(function(){dp=null;$('inst').style.display='none';$('inst2').style.display='none'})};
+if(!stand&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$('ios').style.display='';$('ios').textContent='على الآيفون: دوس زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»'}
+if(stand)$('offl').textContent='✅ التطبيق مثبّت وبيشتغل بدون نت';
 open(function(d){db=d;if(!db){empty.style.display='flex';$('est').textContent='التخزين مش شغال في المتصفح ده';return}load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
