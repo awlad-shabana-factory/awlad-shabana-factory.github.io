@@ -28,6 +28,18 @@
   }
   var V = window.DUCKVOICE || {};
   var cacheA = {};
+  /* بنجهّز الأصوات كروابط blob مرة واحدة عشان أول تشغيل يبقى فوري */
+  var VU = {};
+  (function(){
+    for (var k in V) {
+      try {
+        var str = V[k], i = str.indexOf(',');
+        var bin = atob(str.slice(i + 1)), n = bin.length, arr = new Uint8Array(n);
+        for (var j = 0; j < n; j++) arr[j] = bin.charCodeAt(j);
+        VU[k] = URL.createObjectURL(new Blob([arr], { type: 'audio/mp4' }));
+      } catch(e) { VU[k] = V[k]; }
+    }
+  })();
   var duckBusyUntil = 0;
 
   function tts(t){
@@ -40,7 +52,7 @@
   function voice(key, fallbackText, cb){
     duckBusyUntil = Date.now() + 6000;
     if (window.DUCKCLIP) window.DUCKCLIP.talk();
-    var src = V[key];
+    var src = VU[key] || V[key];
     if (src) {
       try {
         var a = cacheA[key];
@@ -443,7 +455,7 @@
   var mouthEl = $('mouth');
   var talkBuf = null, amp = 0;
   function talkLoop(){
-    if (analyser) {
+    if (analyser && Date.now() < duckBusyUntil) {
       if (!talkBuf) talkBuf = new Uint8Array(analyser.fftSize);
       analyser.getByteTimeDomainData(talkBuf);
       var sum = 0, i, v;
