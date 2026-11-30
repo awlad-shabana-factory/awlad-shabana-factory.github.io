@@ -438,7 +438,7 @@
   } else { askPermLater(); }
 
   /* ---------- حركة الوش: الكلام والرمش ---------- */
-  var mouthEl = $('mouth'), lidL = $('lidL'), lidR = $('lidR');
+  var mouthEl = $('mouth');
   var talkBuf = null, amp = 0;
   function talkLoop(){
     if (analyser) {
@@ -455,22 +455,6 @@
     requestAnimationFrame(talkLoop);
   }
   requestAnimationFrame(talkLoop);
-
-  var blinkTimer = null;
-  function blink(){
-    if (!lidL || sleeping) return;
-    lidL.style.transform = 'scaleY(1)';
-    lidR.style.transform = 'scaleY(1)';
-    setTimeout(function(){
-      lidL.style.transform = 'scaleY(0)';
-      lidR.style.transform = 'scaleY(0)';
-      if (Math.random() < 0.25) setTimeout(blink, 160);
-    }, 130);
-  }
-  (function blinkLoop(){
-    clearTimeout(blinkTimer);
-    blinkTimer = setTimeout(function(){ blink(); blinkLoop(); }, 2600 + Math.random() * 3600);
-  })();
 
   /* ---------- تنادي عليها لو سابتها ---------- */
   var calls = [
