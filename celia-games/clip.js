@@ -36,6 +36,20 @@
   function clearEnded(){
     if (endedHandler) { v.removeEventListener('ended', endedHandler); endedHandler = null; }
   }
+  function tryPlay(){
+    var p = v.play();
+    if (p && p.catch) {
+      p.catch(function(){
+        /* أول مرة المقطع بيفك الترميز، بنستنى يبقى جاهز وبعدين نشغّله */
+        var once = function(){
+          v.removeEventListener('canplay', once);
+          var q = v.play();
+          if (q && q.catch) q.catch(function(){});
+        };
+        v.addEventListener('canplay', once);
+      });
+    }
+  }
   function start(src, loop, fromZero){
     cur = src;
     v.loop = !!loop;
@@ -44,8 +58,7 @@
       fromZero = true;
     }
     if (fromZero) { try { v.currentTime = 0; } catch(e){} }
-    var p = v.play();
-    if (p && p.catch) p.catch(function(){});
+    tryPlay();
     v.style.opacity = '1';
   }
   function fadeOut(){
@@ -115,6 +128,8 @@
     state: function(){ return mode; }
   };
 
+  /* بنجهّز المقطع من الأول عشان أول تاتش يشتغل على طول */
+  if (srcs.talk.length) { v.src = srcs.talk[0]; try { v.load(); } catch(e){} }
   toIdle();
 
   /* دبل تاتش على الرجلين: تقع */
