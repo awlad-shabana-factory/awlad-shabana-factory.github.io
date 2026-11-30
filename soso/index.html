@@ -22,9 +22,8 @@
            width:max(100vw, calc(100vh * 0.5628)); width:max(100vw, calc(100svh * 0.5628));
            aspect-ratio:810/1439; height:auto; }
   #scene { position:absolute; inset:0; background:#bfe9ff center/cover no-repeat;
-           transform-origin:50% 62%; animation:breathe 5s ease-in-out infinite alternate; }
+           transform-origin:50% 62%; }
   @keyframes breathe { from { transform:scale(1); } to { transform:scale(1.012); } }
-  #scene { animation: breathe 5s ease-in-out infinite alternate, sway 8s ease-in-out infinite; }
   @keyframes sway { 0%,100% { rotate:-0.45deg; } 50% { rotate:0.45deg; } }
   #scene.pulse { animation:pulseA .5s ease-out; }
   @keyframes pulseA { 40% { transform:scale(1.045); } }
@@ -200,7 +199,6 @@
 </div>
 
 <script src="scene.js"></script>
-<script src="clips-b.js"></script>
 <script src="clips-i1.js"></script>
 <script src="clips-i2.js"></script>
 <script src="clips-f1.js"></script>
