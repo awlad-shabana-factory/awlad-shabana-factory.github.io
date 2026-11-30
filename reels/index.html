@@ -17,13 +17,23 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 .item video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#222}
 .heart{position:absolute;font-size:90px;pointer-events:none;animation:pop .8s ease-out forwards}
 @keyframes pop{0%{transform:scale(.3);opacity:1}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5) translateY(-60px);opacity:0}}
-#chips{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;background:linear-gradient(#0008,#0000);overflow-x:auto;scrollbar-width:none}
-#chips button{flex:none;border:0;border-radius:18px;padding:7px 14px;font:600 15px inherit;font-family:inherit;color:#fff;background:#0005;backdrop-filter:blur(4px)}
+#chips{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:4px;justify-content:center;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;background:linear-gradient(#0008,#0000);overflow-x:auto;scrollbar-width:none}
+#chips button{flex:none;border:0;border-radius:18px;padding:7px 10px;font:600 14px inherit;font-family:inherit;color:#fff;background:#0005;backdrop-filter:blur(4px)}
 #chips button.on{background:#fff;color:#111}
 #cr{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:10px;z-index:5;border:0;border-radius:50%;width:34px;height:34px;background:#0006;color:#fff;font-size:17px}
-#mute{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:54px;z-index:5;border:0;border-radius:50%;width:34px;height:34px;background:#0006;color:#fff;font-size:17px}
+#mute{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:54px;z-index:5;border:0;border-radius:17px;height:34px;padding:0 10px;background:#0008;color:#fff;font-size:14px}#ver{opacity:.7;font-size:12px;margin:8px 0}
 #start{position:fixed;inset:0;z-index:20;background:linear-gradient(#ff5a78,#ffb347);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:110px}
 #start p{font-size:30px;font-weight:700;margin:10px}
+#minebar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);z-index:6;display:none;justify-content:center;gap:10px}
+#minebar.on{display:flex}
+.btn{border:0;border-radius:22px;padding:10px 18px;font:700 15px inherit;font-family:inherit;color:#fff;background:#000a;backdrop-filter:blur(4px)}
+#minemsg{position:fixed;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#5b86e5,#36d1dc);padding:20px}
+#minemsg.on{display:flex}
+#minemsg .big{font-size:96px;display:block}
+#minemsg .big p{font-size:24px;font-weight:700;margin:10px 0}
+#minemsg small{opacity:.9;font-size:14px}
+#prog{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:30;background:#000c;padding:10px 18px;border-radius:20px;display:none}
+#prog.on{display:block}
 #sheet{position:fixed;inset:0;z-index:9;background:#000d;display:none;overflow:auto;padding:20px 18px 40px}
 #sheet.show{display:block}
 #sheet h2{margin:0 0 6px}
@@ -39,71 +49,134 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 <div id="chips"></div>
 <div id="feed"></div>
 <div id="hint">👆</div>
-<button id="cr" aria-label="credits">ℹ</button><button id="mute" aria-label="sound">🔇</button><div id="start"><div>🔊</div><p>اضغطي للبدء</p></div>
-<div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2>
+<button id="cr" aria-label="credits">ℹ</button><button id="mute" aria-label="sound">🔇 صامت</button><div id="minebar"><label class="btn" for="pick">➕ إضافة فيديوهات</label><button id="clearmine" class="btn">🗑 مسح</button></div>
+<div id="minemsg"><label for="pick" class="big">🎞️<p>ضيف فيديوهات من تليفونك</p></label><small>بتتحفظ على الجهاز ده بس. مفيش حاجة بتترفع على النت.</small></div>
+<div id="prog"></div>
+<input id="pick" type="file" accept="video/*" multiple hidden>
+<div id="start"><div>🔊</div><p>اضغط للبدء</p></div>
+<div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2><div id="ver">النسخة: v5-2026-11-30</div>
 <p>الحروف والأرقام والألوان: رسوم عملناها بأنفسنا (أصلية، من غير حقوق لحد).</p>
 <p>الحيوانات: فيديوهات من ويكيميديا كومنز بتراخيص حرة (CC0 / ملك عام / CC BY / CC BY-SA)، اتعدّلت (قصّ وتصغير وإضافة الاسم) وبنفس الترخيص. التفاصيل:</p>
 <div id="credits"></div></div>
-<script src="meta.js?v=2"></script>
-<script src="clips-1.js?v=2"></script>
-<script src="clips-2.js?v=2"></script>
-<script src="clips-3.js?v=2"></script>
-<script src="clips-4.js?v=2"></script>
-<script src="clips-5.js?v=2"></script>
-<script src="clips-6.js?v=2"></script>
-<script src="clips-7.js?v=2"></script>
-<script src="clips-8.js?v=2"></script>
-<script src="clips-9.js?v=2"></script>
-<script src="clips-10.js?v=2"></script>
-<script src="clips-11.js?v=2"></script>
+<script src="meta.js?v=3"></script>
+<script src="clips-1.js?v=3"></script>
+<script src="clips-2.js?v=3"></script>
+<script src="clips-3.js?v=3"></script>
+<script src="clips-4.js?v=3"></script>
+<script src="clips-5.js?v=3"></script>
+<script src="clips-6.js?v=3"></script>
+<script src="clips-7.js?v=3"></script>
+<script src="clips-8.js?v=3"></script>
+<script src="clips-9.js?v=3"></script>
+<script src="clips-10.js?v=3"></script>
+<script src="clips-11.js?v=3"></script>
+<script src="clips-12.js?v=3"></script>
+<script src="clips-13.js?v=3"></script>
 <script>
 (function(){
 var M=window.META||[],R=window.REELS=window.REELS||{},feed=document.getElementById('feed'),cur='all';
-var CATS=[['all','الكل'],['animals','حيوانات'],['numbers','أرقام'],['colors','ألوان'],['letters','حروف']];
+var CATS=[['all','الكل'],['animals','حيوانات'],['numbers','أرقام'],['colors','ألوان'],['letters','حروف'],['mine','فيديوهاتي']];
+/* ---------- فيديوهاتي: IndexedDB محلي على الجهاز بس ---------- */
+var db=null;
+function openDB(cb){
+  if(db)return cb(db);
+  var q;try{q=indexedDB.open('reels-mine',1)}catch(e){return cb(null)}
+  q.onupgradeneeded=function(){var d=q.result;d.createObjectStore('meta',{keyPath:'id',autoIncrement:true});d.createObjectStore('blob')};
+  q.onsuccess=function(){db=q.result;cb(db)};q.onerror=function(){cb(null)};
+}
+function listMine(cb){openDB(function(d){if(!d)return cb([]);var r=d.transaction('meta').objectStore('meta').getAll();r.onsuccess=function(){cb(r.result||[])};r.onerror=function(){cb([])}})}
+function getBlob(id,cb){openDB(function(d){if(!d)return cb(null);var r=d.transaction('blob').objectStore('blob').get(id);r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}})}
+function addOne(f,cb){openDB(function(d){if(!d)return cb(false);
+  var t=d.transaction(['meta','blob'],'readwrite');var m=t.objectStore('meta').add({name:f.name,size:f.size,ts:Date.now()});
+  m.onsuccess=function(){t.objectStore('blob').put(f,m.result)};
+  t.oncomplete=function(){cb(true)};t.onerror=t.onabort=function(){cb(false)}})}
+function clearMine(cb){openDB(function(d){if(!d)return cb();var t=d.transaction(['meta','blob'],'readwrite');t.objectStore('meta').clear();t.objectStore('blob').clear();t.oncomplete=cb;t.onerror=cb})}
+/* ---------- المكتبة ---------- */
 function urlFor(id){
   if(!R[id])return null;var v=R[id];if(typeof v!=='string')return v.u;
   var b=atob(v),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
   var u=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));R[id]={u:u};return u;
 }
-function shuffleMix(list){ // interleave categories so it feels varied
+function mix(list){
   var g={};list.forEach(function(m){(g[m.c]=g[m.c]||[]).push(m)});
   var ks=Object.keys(g),out=[],more=true,i=0;
   while(more){more=false;ks.forEach(function(k){if(g[k][i]){out.push(g[k][i]);more=true}});i++}
   return out;
 }
+function loadItem(it,cb){
+  var v=it.querySelector('video');if(v.getAttribute('src')){cb&&cb();return}
+  if(it.dataset.mid){var mid=+it.dataset.mid;if(it._ld)return;it._ld=1;getBlob(mid,function(b){it._ld=0;if(!b||v.getAttribute('src'))return;v.src=URL.createObjectURL(b);v.load();cb&&cb()})}
+  else{var u=urlFor(it.dataset.id);if(u){v.src=u;cb&&cb()}}
+}
+function unloadItem(it){
+  var v=it.querySelector('video');if(!v.getAttribute('src'))return;v.pause();
+  if(it.dataset.mid)URL.revokeObjectURL(v.src);
+  v.removeAttribute('src');v.load();
+}
+function sweep(it){ // keep only this item and its neighbors in memory (matters with 100+ own videos)
+  var keep=[it,it.previousElementSibling,it.nextElementSibling];
+  [].forEach.call(feed.children,function(x){if(keep.indexOf(x)<0&&x.querySelector&&x.querySelector('video'))unloadItem(x)});
+}
+function playItem(it){var v=it.querySelector('video');v.currentTime=0;v.muted=!window.__snd;v.volume=1;var p=v.play();if(p&&p.catch)p.catch(function(){if(window.__snd){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){});setSnd(false)}})}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){
   var it=e.target,v=it.querySelector('video');
   if(e.isIntersecting&&e.intersectionRatio>0.6){
-    if(!v.src){var u=urlFor(it.dataset.id);if(u)v.src=u}
-    v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});
-    var n=it.nextElementSibling;if(n){var nv=n.querySelector('video');if(nv&&!nv.src){var nu=urlFor(n.dataset.id);if(nu){nv.src=nu;nv.load()}}}
+    loadItem(it,function(){if(it._on)playItem(it)});it._on=1;
+    if(v.getAttribute('src'))playItem(it);
+    var n=it.nextElementSibling;if(n&&n.querySelector('video'))loadItem(n);
+    sweep(it);
     var h=document.getElementById('hint');if(h&&it.previousElementSibling)h.remove();
-  }else{v.pause();if(Math.abs(it.offsetTop-feed.scrollTop)>feed.clientHeight*2){v.removeAttribute('src');v.load()}}
+  }else{it._on=0;v.pause()}
 })},{root:feed,threshold:[0,0.6]});
-function build(){
-  io.disconnect();feed.innerHTML='';
-  var list=cur==='all'?shuffleMix(M):M.filter(function(m){return m.c===cur});
-  list.forEach(function(m){
-    var d=document.createElement('div');d.className='item';d.dataset.id=m.id;
-    var v=document.createElement('video');v.muted=!window.__snd;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
-    d.appendChild(v);
-    var last=0;
-    d.addEventListener('click',function(ev){
-      var now=Date.now();
-      if(now-last<350){var h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(ev.clientX-45)+'px';h.style.top=(ev.clientY-60)+'px';d.appendChild(h);setTimeout(function(){h.remove()},900)}
-      else{setTimeout(function(){if(Date.now()-last>=340){v.paused?v.play():v.pause()}},360)}
-      last=now;
-    });
-    feed.appendChild(d);io.observe(d);
+function mkItem(attrs){
+  var d=document.createElement('div');d.className='item';for(var k in attrs)d.dataset[k]=attrs[k];
+  var v=document.createElement('video');v.muted=!window.__snd;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  d.appendChild(v);var last=0;
+  d.addEventListener('click',function(ev){
+    var now=Date.now();
+    if(now-last<350){var h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(ev.clientX-45)+'px';h.style.top=(ev.clientY-60)+'px';d.appendChild(h);setTimeout(function(){h.remove()},900)}
+    else{setTimeout(function(){if(Date.now()-last>=340){v.paused?v.play():v.pause()}},360)}
+    last=now;
   });
+  return d;
+}
+var bar=document.getElementById('minebar'),pick=document.getElementById('pick'),msg=document.getElementById('minemsg');
+function build(){
+  [].forEach.call(feed.children,function(x){if(x.querySelector&&x.querySelector('video'))unloadItem(x)});
+  io.disconnect();feed.innerHTML='';bar.className='';msg.className='';
+  if(cur==='mine'){
+    bar.className='on';
+    listMine(function(L){
+      if(cur!=='mine')return;
+      if(!L.length){msg.className='on';return}
+      L.forEach(function(m){var d=mkItem({mid:m.id});feed.appendChild(d);io.observe(d)});
+      feed.scrollTop=0;
+    });
+    return;
+  }
+  var list=cur==='all'?mix(M):M.filter(function(m){return m.c===cur});
+  list.forEach(function(m){var d=mkItem({id:m.id});feed.appendChild(d);io.observe(d)});
   feed.scrollTop=0;
 }
+pick.onchange=function(){
+  var fs=[].slice.call(pick.files||[]).filter(function(f){return /^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name)});
+  pick.value='';if(!fs.length)return;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  var i=0,ok=0,pg=document.getElementById('prog');pg.className='on';
+  (function next(){
+    if(i>=fs.length){pg.className='';if(ok<fs.length)alert('تعذّر حفظ '+(fs.length-ok)+' فيديو (المساحة ممتلئة؟)');build();return}
+    pg.textContent='جاري الحفظ '+(i+1)+' / '+fs.length;
+    addOne(fs[i],function(r){if(r)ok++;i++;next()});
+  })();
+};
+document.getElementById('clearmine').onclick=function(){
+  if(confirm('مسح كل فيديوهاتك من التطبيق؟ (الفيديوهات الأصلية في تليفونك مش هتتأثر)'))clearMine(function(){build()});
+};
 var ch=document.getElementById('chips');
 var st=document.getElementById('start'),mb=document.getElementById('mute');
-function setSnd(on){window.__snd=on;[].forEach.call(document.querySelectorAll('video'),function(v){v.muted=!on});mb.textContent=on?'🔊':'🔇'}
-st.onclick=function(){st.remove();setSnd(true);var it=[].filter.call(document.querySelectorAll('.item'),function(i){return Math.abs(i.offsetTop-feed.scrollTop)<5})[0]||feed.firstChild;var v=it.querySelector('video');if(v){if(!v.src){v.src=urlFor(it.dataset.id)}v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})}};
+function setSnd(on){window.__snd=on;[].forEach.call(document.querySelectorAll('video'),function(v){v.muted=!on});[].forEach.call(document.querySelectorAll('video'),function(v){v.volume=1});mb.textContent=on?'🔊 صوت':'🔇 صامت'}
+st.onclick=function(){st.remove();setSnd(true);[].forEach.call(document.querySelectorAll('video'),function(v){if(v.getAttribute('src')){v.muted=false;v.play().catch(function(){})}});var it=[].filter.call(feed.children,function(i){return Math.abs(i.offsetTop-feed.scrollTop)<5})[0]||feed.firstChild;if(it&&it.querySelector){loadItem(it,function(){playItem(it)})}};
 mb.onclick=function(){setSnd(!window.__snd)};
-
 CATS.forEach(function(c){var b=document.createElement('button');b.textContent=c[1];if(c[0]===cur)b.className='on';
   b.onclick=function(){cur=c[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';build()};ch.appendChild(b)});
 var cr=document.getElementById('credits'),sh=document.getElementById('sheet');
