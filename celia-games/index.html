@@ -26,6 +26,8 @@
   #hub .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; width:min(92vw,440px); }
   #hub .card { background:#fff; border-radius:28px; padding:22px 10px; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 6px 0 rgba(0,0,0,.08), 0 10px 24px rgba(0,0,0,.08); border:4px solid #ffe3ef; cursor:pointer; transition:transform .1s; }
   #hub .card:active { transform:scale(.93); }
+  #hub .card.wide { grid-column:1/-1; flex-direction:row; gap:16px; padding:16px 18px; border-color:#c3f0ff; }
+  #hub .card.wide .emo { font-size:clamp(38px,11vw,58px); }
   #hub .emo { font-size:clamp(44px,13vw,72px); line-height:1; }
   #hub .name { font-size:clamp(17px,4.5vw,24px); font-weight:bold; color:#343a40; }
   #hub .install { margin-top:20px; border:none; border-radius:22px; padding:14px 24px; font-family:inherit; font-size:clamp(15px,4vw,19px); font-weight:bold; color:#fff; background:linear-gradient(135deg,#f06595,#7048e8); box-shadow:0 6px 0 rgba(0,0,0,.16), 0 10px 22px rgba(112,72,232,.25); cursor:pointer; }
@@ -78,6 +80,7 @@
   <h1>🎀 ألعاب سيليا 🎀</h1>
   <p class="sub">دوسي على اللعبة اللي تعجبك</p>
   <div class="grid">
+    <div class="card wide" onclick="location.href='duck.html'"><span class="emo">🦆</span><span class="name">بطّتي حبيبتي</span></div>
     <div class="card" data-g="bubbles"><span class="emo">🎈</span><span class="name">بالونات</span></div>
     <div class="card" onclick="location.href='animal-world.html'"><span class="emo">🦁</span><span class="name">عالم الحيوانات</span></div>
     <div class="card" data-g="colors"><span class="emo">🌈</span><span class="name">الألوان</span></div>
