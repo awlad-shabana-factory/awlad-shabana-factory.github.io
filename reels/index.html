@@ -175,7 +175,7 @@ document.getElementById('clearmine').onclick=function(){
 var ch=document.getElementById('chips');
 var st=document.getElementById('start'),mb=document.getElementById('mute');
 function setSnd(on){window.__snd=on;[].forEach.call(document.querySelectorAll('video'),function(v){v.muted=!on});[].forEach.call(document.querySelectorAll('video'),function(v){v.volume=1});mb.textContent=on?'🔊 صوت':'🔇 صامت'}
-st.onclick=function(){st.remove();setSnd(true);[].forEach.call(document.querySelectorAll('video'),function(v){if(v.getAttribute('src')){v.muted=false;v.play().catch(function(){})}});var it=[].filter.call(feed.children,function(i){return Math.abs(i.offsetTop-feed.scrollTop)<5})[0]||feed.firstChild;if(it&&it.querySelector){loadItem(it,function(){playItem(it)})}};
+st.onclick=function(){st.remove();setSnd(true);var it=[].filter.call(feed.children,function(i){return Math.abs(i.offsetTop-feed.scrollTop)<5})[0]||feed.firstChild;if(it&&it.querySelector){loadItem(it,function(){playItem(it)})}};
 mb.onclick=function(){setSnd(!window.__snd)};
 CATS.forEach(function(c){var b=document.createElement('button');b.textContent=c[1];if(c[0]===cur)b.className='on';
   b.onclick=function(){cur=c[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';build()};ch.appendChild(b)});
@@ -186,7 +186,7 @@ M.filter(function(m){return m.lic}).forEach(function(m){var r=document.createEle
 document.getElementById('cr').onclick=function(){sh.className='show'};
 document.getElementById('x').onclick=function(){sh.className=''};
 build();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator)(function(h){navigator.serviceWorker.addEventListener('controllerchange',function(){if(h&&!window.__rl){window.__rl=1;location.reload()}})})(!!navigator.serviceWorker.controller),navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
 </body>
