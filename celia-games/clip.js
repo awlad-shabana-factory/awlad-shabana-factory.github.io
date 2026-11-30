@@ -57,7 +57,11 @@
       v.src = src;
       fromZero = true;
     }
-    if (fromZero) { try { v.currentTime = 0; } catch(e){} }
+    if (fromZero) {
+      try { v.pause(); } catch(e){}
+      try { v.currentTime = 0; } catch(e){}
+      if (v.currentTime > 0.05) { try { v.currentTime = 0; } catch(e){} }
+    }
     tryPlay();
     v.style.opacity = '1';
   }
