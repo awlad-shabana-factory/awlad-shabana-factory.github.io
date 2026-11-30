@@ -39,6 +39,7 @@
   }
   function voice(key, fallbackText, cb){
     duckBusyUntil = Date.now() + 6000;
+    if (window.DUCKCLIP) window.DUCKCLIP.talk();
     var src = V[key];
     if (src) {
       try {
@@ -222,6 +223,7 @@
   /* ---------- مية ---------- */
   $('waterBtn').addEventListener('click', function(){
     touch();
+    if (window.DUCKCLIP) window.DUCKCLIP.drink();
     pulse('tilt', 900);
     particles('drop', 5);
     setTimeout(function(){ voice('water', 'آآه، ميّة حلوة!'); bubble('آآه، ميّة حلوة!'); }, 300);
@@ -293,6 +295,7 @@
   }
   function stopLullaby(){ if (lullabyTimer) { clearInterval(lullabyTimer); lullabyTimer = null; } }
   function sleepNow(){
+    if (window.DUCKCLIP) window.DUCKCLIP.sleep();
     sleeping = true; body.classList.add('night');
     $('sleepBtn').classList.add('on');
     voice('night', 'يلا يا حبيبتي، ننام شوية.. تصبحي على خير يا روحي');
@@ -300,6 +303,7 @@
     startLullaby();
   }
   function wakeNow(){
+    if (window.DUCKCLIP) window.DUCKCLIP.idle();
     sleeping = false; body.classList.remove('night');
     $('sleepBtn').classList.remove('on');
     stopLullaby();
@@ -453,8 +457,6 @@
       scene.style.translate = '0 ' + (amp * 4.5).toFixed(2) + 'px';
     }
     requestAnimationFrame(talkLoop);
-  }
-  requestAnimationFrame(talkLoop);
   }
   requestAnimationFrame(talkLoop);
 
