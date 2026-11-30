@@ -36,17 +36,13 @@
   function clearEnded(){
     if (endedHandler) { v.removeEventListener('ended', endedHandler); endedHandler = null; }
   }
-  function tryPlay(){
+  function tryPlay(n){
+    n = n || 0;
     var p = v.play();
     if (p && p.catch) {
       p.catch(function(){
-        /* أول مرة المقطع بيفك الترميز، بنستنى يبقى جاهز وبعدين نشغّله */
-        var once = function(){
-          v.removeEventListener('canplay', once);
-          var q = v.play();
-          if (q && q.catch) q.catch(function(){});
-        };
-        v.addEventListener('canplay', once);
+        /* أحيانًا المتصفح بيرفض أول طلب وهو لسه بيفك الترميز أو بيعمل seek */
+        if (n < 3) setTimeout(function(){ tryPlay(n + 1); }, 120);
       });
     }
   }
