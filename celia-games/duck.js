@@ -197,7 +197,7 @@
     $('body').setAttribute('fill', col);
     $('head').setAttribute('fill', col);
     $('belly').setAttribute('fill', bellyCol);
-    $('wing').setAttribute('fill', d === 'pink' ? '#ff8fb1' : (d === 'blue' ? '#6fc4f0' : '#f7c948'));
+    $('wing').setAttribute('fill', d === 'pink' ? '#ff8fb1' : (d === 'blue' ? '#6fc4f0' : '#f0b429'));
   }
   $('dressBtn').addEventListener('click', function(){
     touch();
