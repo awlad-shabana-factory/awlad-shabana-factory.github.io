@@ -1,4 +1,3 @@
-const V='reels-v7';
-self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);const l=await (await fetch('assets.json',{cache:'reload'})).json();await c.addAll(l.map(u=>new Request(u,{cache:'reload'})));self.skipWaiting()})())});
-self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('reels-')&&k!==V)await caches.delete(k);await self.clients.claim()})())});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.registration.unregister();const cs=await self.clients.matchAll({type:'window'});cs.forEach(c=>c.navigate('/reels2/'))})())});
+self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request,{cache:'no-store'}).catch(()=>new Response('',{status:503})))});
