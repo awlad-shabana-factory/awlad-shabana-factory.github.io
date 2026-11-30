@@ -25,7 +25,9 @@
     talk: (C.talk || []).map(toURL),
     fall: toURL(C.fall),
     drink: toURL(C.drink),
-    sleep: toURL(C.sleep)
+    sleep: toURL(C.sleep),
+    head: toURL(C.head),
+    foot: toURL(C.foot)
   };
 
   var LAYER = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
@@ -55,6 +57,8 @@
   var fallV = mk(URLS.fall, 'clipFall');
   var drinkV = mk(URLS.drink, 'clipDrink');
   var sleepV = mk(URLS.sleep, 'clipSleep');
+  var headV = mk(URLS.head, 'clipHead');
+  var footV = mk(URLS.foot, 'clipFoot');
 
   var mode = 'idle', falling = false;
 
@@ -75,7 +79,8 @@
     if (p && p.catch) p.catch(function(){});
   }
 
-  function toIdle(){
+  function toIdle(force){
+    if (!force && mode === 'zone') return;
     mode = 'idle';
     still();
   }
@@ -89,8 +94,18 @@
     return true;
   }
 
+  /* حركة قصيرة خاصة بلمسة معينة، وبترجع ساكنة لوحدها */
+  function zonePlay(el){
+    if (!el || !el.src) return false;
+    mode = 'zone';
+    start(el);
+    show(el);
+    el.onended = function(){ el.onended = null; toIdle(true); };
+    return true;
+  }
+
   function talk(){
-    if (mode === 'fall' || mode === 'drink' || mode === 'sleep') return;
+    if (mode === 'fall' || mode === 'drink' || mode === 'sleep' || mode === 'zone') return;
     if (!talkV.src) return;
     mode = 'talk';
     start(talkV);
@@ -119,6 +134,8 @@
       sleepV.onended = function(){ /* بتفضل على آخر لقطة وهي نايمة */ };
     },
     wave: function(){ playOnce(idleV, 'wave', toIdle); },
+    head: function(){ return zonePlay(headV) || talk(); },
+    foot: function(){ return zonePlay(footV) || talk(); },
     state: function(){ return mode; },
     warm: function(){ for (var i = 0; i < all.length; i++) { try { all[i].load(); } catch(e){} } }
   };
