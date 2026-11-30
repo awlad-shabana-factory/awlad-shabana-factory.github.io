@@ -100,6 +100,17 @@
     var g = c.createGain(); g.gain.value = vol;
     s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
   }
+  function birds(){
+    var c = ac(); if (!c) return;
+    for (var i = 0; i < 5; i++) {
+      (function(k){
+        setTimeout(function(){
+          tone('sine', 2200 + Math.random() * 900, 3200 + Math.random() * 800, 0.09, 0.05);
+          setTimeout(function(){ tone('sine', 2600, 3600, 0.07, 0.035); }, 110);
+        }, k * 230 + Math.random() * 120);
+      })(i);
+    }
+  }
   function splash(){ noise(0.35, 0.28, 1400, 0.7); tone('sine', 900, 300, 0.18, 0.12, 0.02); tone('sine', 700, 250, 0.16, 0.1, 0.12); }
   function rustle(){ noise(0.28, 0.18, 2600, 0.6); noise(0.2, 0.12, 3400, 0.8, 0.12); }
 
@@ -475,6 +486,26 @@
     requestAnimationFrame(talkLoop);
   }
   requestAnimationFrame(talkLoop);
+
+  /* ---------- صباح الخير أول ما تصحى ---------- */
+  var greeted = false;
+  function greet(){
+    if (greeted) return;
+    greeted = true;
+    birds();
+    setTimeout(function(){
+      voice('morning', 'صباح الخير يا سوسو ☀️');
+      bubble('صباح الخير يا سوسو ☀️');
+    }, 350);
+  }
+  window.addEventListener('duckawake', function(){
+    bubble('صباح الخير يا سوسو ☀️');
+    var c = null; try { c = ac(); } catch(e){}
+    if (c && c.state === 'running') { greet(); }
+    else {
+      window.addEventListener('pointerdown', function(){ if (!greeted) greet(); }, { once: true });
+    }
+  });
 
   /* ---------- تنادي عليها لو سابتها ---------- */
   var calls = [
