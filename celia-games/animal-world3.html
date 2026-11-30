@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- Sound credits: real animal recordings from Mixkit (Mixkit Free License), Freesound via Openverse (CC0 / CC BY), Wikimedia Commons (public domain / CC0 / CC BY-SA). CC BY-SA 4.0: "File:Single Cow Moo.ogg" (cow), "File:Rooster crowing.ogg" (rooster). CC BY-SA 3.0: "Anas platyrhynchos - Mallard XC62258" (duck). Giraffe, turtle and swan use a synthesized fallback. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ff8fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ألعاب سيليا">
+
+<title>عالم الحيوانات 🦁</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Segoe UI',Tahoma,Arial,sans-serif; background:linear-gradient(160deg,#e6fcf5,#fff9db); min-height:100vh; padding:12px 12px 30px; }
+  .top { display:flex; align-items:center; justify-content:center; position:relative; margin-bottom:6px; }
+  h1 { font-size:clamp(20px,5.5vw,30px); color:#087f5b; }
+  .home { position:absolute; right:0; top:0; width:48px; height:48px; border-radius:50%; background:#fff; border:3px solid #96f2d7; font-size:22px; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 4px 10px rgba(0,0,0,.12); }
+  h2 { font-size:clamp(16px,4.5vw,22px); color:#e8590c; margin:14px 4px 8px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .card { background:#fff; border-radius:22px; padding:12px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; border:3px solid #c3fae8; box-shadow:0 5px 0 rgba(0,0,0,.07); cursor:pointer; transition:transform .1s; }
+  .card:active { transform:scale(.9); }
+  .card .emo { font-size:clamp(38px,11vw,60px); line-height:1.15; }
+  .card .name { font-size:clamp(14px,4vw,20px); font-weight:bold; color:#2b8a3e; }
+  .wiggle { animation:wig .45s; }
+  @keyframes wig { 25%{transform:rotate(-8deg) scale(1.12);} 60%{transform:rotate(7deg) scale(1.18);} }
+  #big { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,.94); z-index:50; }
+  .card .ph{width:min(26vw,120px);height:min(26vw,120px);object-fit:cover;border-radius:18px;display:block;pointer-events:none}
+  #big .bph{width:min(78vw,340px);height:min(78vw,340px);object-fit:cover;border-radius:34px;border:6px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:wig .6s}
+  #big .bemo { font-size:clamp(110px,38vw,190px); animation:wig .6s; }
+  #big .bname { font-size:clamp(38px,11vw,64px); font-weight:bold; color:#087f5b; }
+</style>
+</head>
+<body>
+<div class="top"><h1>دوسي على الحيوان 🐾</h1><a class="home" href="index.html">🏠</a></div>
+<div id="app"></div>
+<div id="big"><div class="bemo" id="bigEmo"></div><div class="bname" id="bigName"></div></div>
+<script src="aw-names1.js"></script>
+<script src="aw-names2.js"></script>
+<script src="aw-snd1.js"></script>
+<script src="aw-snd2.js"></script>
+<script src="aw-photos-1.js"></script><script src="aw-photos-2.js"></script><script src="aw-photos-3.js"></script>
+<script>
+let AC;
+function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC; }
+const NAMES=window.NAMES||{}, SND=window.SND||{};
+const cache={};
+function dec(id,data){ if(cache[id]) return cache[id];
+  const b=atob(data.split(',')[1]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  cache[id]=new Promise((res,rej)=>{ const p=ac().decodeAudioData(u.buffer,res,rej); if(p&&p.catch)p.catch(rej); }); return cache[id]; }
+function bufPlay(b,when){ const c=ac(), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(c.currentTime+when); return b.duration; }
+let curTok=0;
+async function speak(k){
+  const tok=++curTok; ac();
+  let nd=0.2;
+  try{ const nb=await dec('n'+k,NAMES[k]); if(tok!==curTok)return; nd=bufPlay(nb,0)+.15; }catch(e){}
+  if(SND[k]){ try{ const sb=await dec('s'+k,SND[k]); if(tok!==curTok)return; bufPlay(sb,nd); return; }catch(e){} }
+  setTimeout(()=>{ if(tok===curTok){ try{S[k]();}catch(e){} } }, nd*1000);
+}
+document.addEventListener('pointerdown',()=>{ try{ac();}catch(e){} },{once:true});
+function tone(type,f0,f1,dur,vol,when=0,vib=0){
+  const c=ac(),t=c.currentTime+when;
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(f0,t);
+  if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+  if(vib){ const l=c.createOscillator(),lg=c.createGain(); l.frequency.value=vib; lg.gain.value=f0*.06; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t+dur); }
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.05);
+}
+function noise(dur,vol,when=0,ff=900,hp=false){
+  const c=ac(),t=c.currentTime+when;
+  const n=c.sampleRate*dur, buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource(); s.buffer=buf;
+  const f=c.createBiquadFilter(); f.type=hp?'highpass':'lowpass'; f.frequency.value=ff;
+  const g=c.createGain(); g.gain.value=vol;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+const S={
+  cat(){ tone('sine',620,880,.16,.25); tone('sine',880,480,.3,.25,.15,9); },
+  dog(){ noise(.09,.5,0,700); noise(.12,.55,.16,600); },
+  cow(){ tone('sawtooth',140,120,.85,.3,0,5); tone('sawtooth',180,150,.85,.18,.02,5); },
+  horse(){ tone('sawtooth',750,260,.55,.22,0,13); tone('sawtooth',900,320,.45,.15,.03,13); },
+  sheep(){ tone('triangle',290,260,.6,.3,0,11); },
+  goat(){ tone('triangle',360,320,.5,.28,0,12); },
+  chicken(){ tone('square',820,600,.07,.2); tone('square',780,560,.07,.2,.09); tone('square',850,600,.07,.2,.18); tone('square',700,420,.14,.2,.27); },
+  rooster(){ tone('square',620,900,.12,.22); tone('square',900,650,.1,.22,.13); tone('square',650,1000,.12,.22,.25); tone('square',1000,500,.25,.22,.39); },
+  duck(){ tone('square',320,180,.13,.22); tone('square',300,170,.13,.22,.17); },
+  goose(){ tone('square',420,250,.16,.26); tone('square',440,260,.16,.26,.22); },
+  pigeon(){ tone('sine',390,340,.22,.25,0,6); tone('sine',390,340,.22,.25,.28,6); },
+  bird(){ tone('sine',2800,2100,.07,.18); tone('sine',3100,2400,.07,.18,.1); tone('sine',2600,3400,.09,.18,.21); tone('sine',3400,2200,.08,.18,.33); },
+  parrot(){ tone('square',950,420,.14,.2); noise(.12,.18,0,1800); tone('square',1050,460,.14,.2,.2); noise(.12,.18,.2,1800); },
+  owl(){ tone('sine',310,290,.3,.3); tone('sine',310,280,.42,.3,.4); },
+  eagle(){ tone('sine',2600,900,.55,.22,0,4); },
+  peacock(){ tone('sine',1100,700,.2,.2); tone('sine',1150,720,.2,.2,.26); },
+  swan(){ tone('square',520,340,.18,.2); tone('square',540,360,.18,.2,.24); },
+  flamingo(){ tone('square',480,300,.14,.2); tone('square',500,320,.14,.2,.18); },
+  penguin(){ tone('square',380,260,.12,.22); tone('square',400,280,.12,.22,.15); tone('square',380,260,.12,.22,.3); },
+  lion(){ tone('sawtooth',75,60,1.0,.35,0,7); noise(1.0,.22,0,300); },
+  tiger(){ tone('sawtooth',95,70,.7,.32,0,8); noise(.7,.18,0,400); },
+  elephant(){ tone('sawtooth',300,650,.5,.3,0,10); tone('sawtooth',650,420,.4,.28,.5,10); },
+  giraffe(){ tone('sine',180,170,.8,.22,0,4); },
+  monkey(){ tone('square',700,900,.06,.2); tone('square',900,650,.06,.2,.08); tone('square',700,950,.06,.2,.16); tone('square',950,700,.06,.2,.24); tone('square',750,900,.06,.2,.32); },
+  bear(){ tone('sawtooth',90,75,.7,.3,0,5); noise(.6,.15,0,350); },
+  wolf(){ tone('sine',320,680,.7,.26,0,3); tone('sine',680,430,.7,.26,.72,3); },
+  fox(){ tone('square',780,620,.08,.22); tone('square',800,640,.08,.22,.12); tone('square',760,600,.08,.22,.24); },
+  kangaroo(){ noise(.1,.3,0,500); noise(.1,.3,.18,500); },
+  panda(){ tone('triangle',380,340,.45,.25,0,10); },
+  frog(){ tone('square',110,90,.12,.28); tone('square',105,88,.12,.28,.2); tone('square',110,90,.12,.28,.4); },
+  snake(){ noise(1.4,.25,0,4000,true); },
+  crocodile(){ tone('sawtooth',85,70,.5,.28,0,5); noise(.4,.16,.1,300); },
+  turtle(){ tone('sine',520,480,.25,.15); },
+  bee(){ tone('sawtooth',210,195,1.0,.22,0,16); },
+  butterfly(){ noise(.08,.12,0,1200); noise(.08,.12,.14,1200); tone('sine',1300,1600,.15,.1,.05); }
+};
+const sections=[
+  ['حيوانات المزرعة 🚜',[
+    ['cat','🐱','قطة'],['dog','🐶','كلب'],['cow','🐮','بقرة'],['horse','🐴','حصان'],
+    ['sheep','🐑','خروف'],['goat','🐐','معزة'],['chicken','🐔','فرخة'],['rooster','🐓','ديك'],['duck','🦆','بطّة'],['goose','🪿','وزّة']
+  ]],
+  ['حيوانات الغابة 🌴',[
+    ['lion','🦁','أسد'],['tiger','🐯','نمر'],['elephant','🐘','فيل'],['giraffe','🦒','زرافة'],
+    ['monkey','🐒','قرد'],['bear','🐻','دب'],['wolf','🐺','ذئب'],['fox','🦊','ثعلب'],
+    ['kangaroo','🦘','كنجر'],['panda','🐼','باندا'],['crocodile','🐊','تمساح'],['snake','🐍','ثعبان'],
+    ['frog','🐸','ضفدعة'],['turtle','🐢','سلحفاة']
+  ]],
+  ['الطيور 🕊️',[
+    ['bird','🐦','عصفور'],['pigeon','🕊️','حمامة'],['parrot','🦜','ببغاء'],['owl','🦉','بومة'],
+    ['eagle','🦅','نسر'],['peacock','🦚','طاووس'],['swan','🦢','بجعة'],['flamingo','🦩','فلامنجو'],['penguin','🐧','بطريق']
+  ]],
+  ['حاجات صغيرة 🌸',[
+    ['bee','🐝','نحلة'],['butterfly','🦋','فراشة']
+  ]]
+];
+const app=document.getElementById('app'), big=document.getElementById('big');
+sections.forEach(([title,list])=>{
+  const h=document.createElement('h2'); h.textContent=title; app.appendChild(h);
+  const g=document.createElement('div'); g.className='grid';
+  list.forEach(([k,emo,name])=>{
+    const d=document.createElement('div'); d.className='card';
+    const ph=(window.AWP||{})[k==='bird'?'sparrow':k]; d.innerHTML=(ph?'<img class="ph" alt="" draggable="false" src="'+ph+'">':'<span class="emo">'+emo+'</span>')+'<span class="name">'+name+'</span>';
+    d.addEventListener('pointerdown',()=>{
+      d.classList.remove('wiggle'); void d.offsetWidth; d.classList.add('wiggle');
+      speak(k);
+      document.getElementById('bigEmo').innerHTML=ph?'<img class="bph" alt="" src="'+ph+'">':emo;
+      document.getElementById('bigName').textContent=name;
+      big.style.display='flex';
+      clearTimeout(big._t); big._t=setTimeout(()=>big.style.display='none',1300);
+    });
+    g.appendChild(d);
+  });
+  app.appendChild(g);
+});
+big.addEventListener('pointerdown',()=>big.style.display='none');
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script src="/celia-games/celia-offline.js?v=1"></script>
+</body>
+</html>
