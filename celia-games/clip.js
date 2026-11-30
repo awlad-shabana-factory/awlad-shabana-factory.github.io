@@ -65,11 +65,25 @@
     v.style.opacity = '0';
     setTimeout(function(){ if (v.style.opacity === '0') { try { v.pause(); } catch(e){} } }, 260);
   }
+  var idleTimer = 0;
+  function idleOnce(){
+    if (mode !== 'idle') return;
+    start(srcs.idle, false, true);
+    endedHandler = function(){
+      clearEnded();
+      if (mode !== 'idle') return;
+      fadeOut();
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function(){ idleTimer = 0; idleOnce(); }, 1600);
+    };
+    v.addEventListener('ended', endedHandler);
+  }
   function toIdle(){
     if (mode === 'fall') return;
     mode = 'idle';
     clearEnded();
-    if (srcs.idle) start(srcs.idle, true, false);
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+    if (srcs.idle) idleOnce();
     else fadeOut();
   }
   function talk(){
@@ -81,6 +95,7 @@
     if (!wasTalk) {
       talkIdx = (talkIdx + 1) % srcs.talk.length;
       clearEnded();
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
       start(srcs.talk[talkIdx], false, true);
       endedHandler = function(){
         clearEnded();
