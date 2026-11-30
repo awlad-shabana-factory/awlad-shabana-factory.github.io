@@ -9,5 +9,8 @@ window.DUCKCLIPS = {
   drink: _clipjoin(window.DUCKCLIP_D_1, window.DUCKCLIP_D_2),
   sleep: _clipjoin(window.DUCKCLIP_S_1, window.DUCKCLIP_S_2),
   head: _clipjoin(window.DUCKCLIP_H_1, window.DUCKCLIP_H_2),
-  foot: _clipjoin(window.DUCKCLIP_O_1, window.DUCKCLIP_O_2)
+  foot: _clipjoin(window.DUCKCLIP_O_1, window.DUCKCLIP_O_2),
+  wing: _clipjoin(window.DUCKCLIP_W_1, window.DUCKCLIP_W_2),
+  laugh: _clipjoin(window.DUCKCLIP_L_1, window.DUCKCLIP_L_2),
+  shy: _clipjoin(window.DUCKCLIP_Y_1, window.DUCKCLIP_Y_2)
 };
