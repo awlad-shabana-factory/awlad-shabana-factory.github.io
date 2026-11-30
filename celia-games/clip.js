@@ -86,7 +86,7 @@
     else fadeOut();
   }
   function talk(){
-    if (mode === 'fall') return;
+    if (mode === 'fall' || mode === 'drink' || mode === 'sleep') return;
     if (!srcs.talk.length) return;
     var wasTalk = (mode === 'talk') && !v.paused && !v.ended;
     mode = 'talk';
