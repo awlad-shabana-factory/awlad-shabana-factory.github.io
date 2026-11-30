@@ -35,11 +35,12 @@
 
   /* ---------- وش البطّة المتحرك ---------- */
   #face { position:absolute; inset:0; pointer-events:none; z-index:7; }
-  .lid { position:absolute; border-radius:50% 50% 44% 44% / 62% 62% 38% 38%;
-         background:linear-gradient(180deg,#ffe24a,#f8cf1f 70%,#e9b90f);
-         box-shadow:inset 0 -5px 9px rgba(170,110,0,.28);
+  .lid { position:absolute; border-radius:50%;
+         background:linear-gradient(180deg,#ffe95c 0%,#ffdf2b 55%,#f5c90f 100%);
          transform:scaleY(0); transform-origin:50% 0%;
-         transition:transform .09s ease-out; will-change:transform; }
+         transition:transform .07s ease-out; will-change:transform; }
+  .lid::after { content:''; position:absolute; left:8%; right:8%; bottom:0; height:4px;
+                background:rgba(120,78,0,.42); border-radius:50%; filter:blur(.5px); }
   #mouth { position:absolute; left:40.5%; top:47.6%; width:16.5%; height:7.6%;
            transform:scaleY(.08); transform-origin:50% 0%; will-change:transform;
            background:radial-gradient(ellipse at 50% 25%,#3d0b0e 0%,#6d1518 55%,#932324 100%);
@@ -145,8 +146,8 @@
     </div>
 
     <div id="face">
-      <div class="lid" id="lidL" style="left:27%;top:35.4%;width:17.6%;height:15.6%"></div>
-      <div class="lid" id="lidR" style="left:59.4%;top:35.4%;width:18.6%;height:15.6%"></div>
+      <div class="lid" id="lidL" style="left:29.2%;top:38.2%;width:17.6%;height:8.6%"></div>
+      <div class="lid" id="lidR" style="left:55.8%;top:38.2%;width:17.2%;height:8.6%"></div>
       <div id="mouth"></div>
     </div>
 
@@ -188,8 +189,8 @@
   <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
 </div>
 
-<script src="scene.js?v=7"></script>
-<script src="duck-voice.js?v=7"></script>
-<script src="duck.js?v=7"></script>
+<script src="scene.js?v=8"></script>
+<script src="duck-voice.js?v=8"></script>
+<script src="duck.js?v=8"></script>
 </body>
 </html>
