@@ -14,6 +14,18 @@
     if (AC.state === 'suspended') { try { AC.resume(); } catch(e){} }
     return AC;
   }
+  var analyser = null;
+  function ensureAnalyser(c){
+    if (!analyser) {
+      try {
+        analyser = c.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.55;
+        analyser.connect(c.destination);
+      } catch(e){ analyser = null; }
+    }
+    return analyser;
+  }
   var V = window.DUCKVOICE || {};
   var cacheA = {};
   var duckBusyUntil = 0;
@@ -32,6 +44,16 @@
       try {
         var a = cacheA[key];
         if (!a) { a = new Audio(src); a.preload = 'auto'; cacheA[key] = a; }
+        try {
+          var cc = ac();
+          if (cc) {
+            var an = ensureAnalyser(cc);
+            if (an) {
+              if (!a._ms) { a._ms = cc.createMediaElementSource(a); a._ms._to = an; a._ms.connect(an); }
+              else if (a._ms._to !== an) { a._ms.disconnect(); a._ms.connect(an); a._ms._to = an; }
+            }
+          }
+        } catch(e){}
         a.onended = function(){ a.onended = null; duckBusyUntil = Date.now() + 350; if (cb) cb(); };
         a.currentTime = 0;
         var p = a.play();
@@ -373,7 +395,8 @@
     var shelf = c.createBiquadFilter();
     shelf.type = 'highshelf'; shelf.frequency.value = 2200; shelf.gain.value = 4;
     var g = c.createGain(); g.gain.value = 1.0;
-    s.connect(shelf); shelf.connect(g); g.connect(c.destination);
+    var an2 = ensureAnalyser(c);
+    s.connect(shelf); shelf.connect(g); g.connect(an2 || c.destination);
     var durMs = (len / srGlobal) * 1000 / 1.55;
     duckBusyUntil = Date.now() + durMs + 900;
     pulse('jump', 700);
@@ -413,6 +436,41 @@
       }).catch(function(){ askPermLater(); });
     } catch(e){ askPermLater(); }
   } else { askPermLater(); }
+
+  /* ---------- حركة الوش: الكلام والرمش ---------- */
+  var mouthEl = $('mouth'), lidL = $('lidL'), lidR = $('lidR');
+  var talkBuf = null, amp = 0;
+  function talkLoop(){
+    if (analyser) {
+      if (!talkBuf) talkBuf = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(talkBuf);
+      var sum = 0, i, v;
+      for (i = 0; i < talkBuf.length; i++) { v = (talkBuf[i] - 128) / 128; sum += v * v; }
+      var rms = Math.sqrt(sum / talkBuf.length);
+      var target = Math.min(1, rms * 3.4);
+      amp += (target - amp) * 0.4;
+      if (mouthEl) mouthEl.style.transform = 'scaleY(' + (0.08 + amp * 0.92).toFixed(3) + ')';
+      scene.style.translate = '0 ' + (amp * 4.5).toFixed(2) + 'px';
+    }
+    requestAnimationFrame(talkLoop);
+  }
+  requestAnimationFrame(talkLoop);
+
+  var blinkTimer = null;
+  function blink(){
+    if (!lidL || sleeping) return;
+    lidL.style.transform = 'scaleY(1)';
+    lidR.style.transform = 'scaleY(1)';
+    setTimeout(function(){
+      lidL.style.transform = 'scaleY(0)';
+      lidR.style.transform = 'scaleY(0)';
+      if (Math.random() < 0.25) setTimeout(blink, 160);
+    }, 130);
+  }
+  (function blinkLoop(){
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(function(){ blink(); blinkLoop(); }, 2600 + Math.random() * 3600);
+  })();
 
   /* ---------- تنادي عليها لو سابتها ---------- */
   var calls = [
