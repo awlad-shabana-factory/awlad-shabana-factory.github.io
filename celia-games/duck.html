@@ -41,11 +41,9 @@
          transition:transform .07s ease-out; will-change:transform; }
   .lid::after { content:''; position:absolute; left:8%; right:8%; bottom:0; height:4px;
                 background:rgba(120,78,0,.42); border-radius:50%; filter:blur(.5px); }
-  #mouth { position:absolute; left:40.5%; top:47.6%; width:16.5%; height:7.6%;
-           transform:scaleY(.08); transform-origin:50% 0%; will-change:transform;
-           background:radial-gradient(ellipse at 50% 25%,#3d0b0e 0%,#6d1518 55%,#932324 100%);
-           border-radius:50% 50% 48% 48% / 46% 46% 54% 54%;
-           box-shadow:inset 0 -5px 9px rgba(0,0,0,.4); }
+  #jawPatch, #jaw { position:absolute; left:32.716%; top:47.95%; width:32.099%; height:10.424%;
+           pointer-events:none; -webkit-user-select:none; user-select:none; }
+  #jaw { transform-origin:47.69% 27.33%; will-change:transform; }
 
   /* ---------- نقاط اللمس ---------- */
   .hs { position:absolute; border-radius:50%; cursor:pointer; z-index:5; }
@@ -145,9 +143,7 @@
       <span class="heart" style="left:72%;top:58%;animation-delay:1.5s">💗</span>
     </div>
 
-    <div id="face">
-      <div id="mouth"></div>
-    </div>
+    <div id="face"></div>
 
     <div id="bubble"></div>
   </div>
@@ -187,8 +183,8 @@
   <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
 </div>
 
-<script src="scene.js?v=12"></script>
-<script src="duck-voice.js?v=12"></script>
-<script src="duck.js?v=12"></script>
+<script src="scene.js?v=13"></script>
+<script src="duck-voice.js?v=13"></script>
+<script src="duck.js?v=13"></script>
 </body>
 </html>
