@@ -175,11 +175,13 @@
     }
     voice('quack', 'كواك كواك');
     bubble('كواك كواك');
+    if (window.DUCKCLIP && window.DUCKCLIP.foot) window.DUCKCLIP.foot();
     pulse('pulse', 600);
     particles('drop', 3, cx, cy);
   }
   function ask(cx, cy){
     voice('ask', 'إيه يا حبيبتي؟');
+    if (window.DUCKCLIP && window.DUCKCLIP.head) window.DUCKCLIP.head();
     bubble('إيه يا حبيبتي؟');
     pulse('tilt', 800);
   }
