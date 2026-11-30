@@ -1,4 +1,4 @@
-/* البطّة بالفيديو: المقاطع محضّرة مقدماً (blob) عشان التبديل يبقى فوري */
+/* البطّة بالفيديو: ساكنة في الراحة، وبتتحرك بس لما تتكلم أو تتلمس */
 (function(){
   'use strict';
   var C = window.DUCKCLIPS;
@@ -8,7 +8,7 @@
   var face = document.getElementById('face');
   if (face) face.style.display = 'none';
 
-  /* بنحوّل الـ base64 لرابط blob مرة واحدة بس وقت التحميل */
+  /* base64 -> blob URL مرة واحدة وقت التحميل */
   function toURL(src){
     if (!src) return '';
     try {
@@ -30,7 +30,7 @@
 
   var LAYER = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
               'opacity:0;pointer-events:none;z-index:3;will-change:opacity;' +
-              'transition:opacity .18s linear;background:transparent';
+              'transition:opacity .16s linear';
   var all = [];
 
   function mk(url, id){
@@ -50,102 +50,58 @@
     return el;
   }
 
-  var idleA = mk(URLS.idle, 'clip');
-  var idleB = mk(URLS.idle, 'clipB');
+  var idleV = mk(URLS.idle, 'clip');
   var talkV = mk(URLS.talk[0] || '', 'clipTalk');
   var fallV = mk(URLS.fall, 'clipFall');
   var drinkV = mk(URLS.drink, 'clipDrink');
   var sleepV = mk(URLS.sleep, 'clipSleep');
 
-  var mode = 'idle', idleFront = idleA, idleBack = idleB, talkIdx = 0,
-      falling = false, talkActive = 0, talkTimer = 0, swapped = false;
+  var mode = 'idle', falling = false;
 
-  function pause(el){ try { el.pause(); } catch(e){} }
-  function play(el){
-    try { el.currentTime = 0; } catch(e){}
-    var p = el.play();
-    if (p && p.catch) p.catch(function(){ setTimeout(function(){ var q = el.play(); if (q && q.catch) q.catch(function(){}); }, 90); });
-  }
-  /* إظهار عنصر واحد فوراً وإخفاء الباقي */
-  function only(el){
+  /* كل حاجة ترجع ساكنة: بنخفي الفيديو ونقفل عليه، والصورة الثابتة هي اللي تبان */
+  function still(){
     for (var i = 0; i < all.length; i++) {
       var v = all[i];
-      if (v === el) { v.style.opacity = '1'; }
-      else if (v.style.opacity !== '0') { v.style.opacity = '0'; setTimeout((function(x){ return function(){ if (x.style.opacity === '0') pause(x); }; })(v), 200); }
+      v.style.opacity = '0';
+      (function(x){ setTimeout(function(){ if (x.style.opacity === '0') { try { x.pause(); } catch(e){} } }, 200); })(v);
     }
   }
-  function stopAllExcept(el){
-    for (var i = 0; i < all.length; i++) if (all[i] !== el) pause(all[i]);
+  function show(el){
+    for (var i = 0; i < all.length; i++) all[i].style.opacity = (all[i] === el) ? '1' : '0';
+  }
+  function start(el){
+    try { el.currentTime = 0; } catch(e){}
+    var p = el.play();
+    if (p && p.catch) p.catch(function(){});
   }
 
   function toIdle(){
     mode = 'idle';
-    var el = idleFront;
-    if (!URLS.idle) { only(null); return; }
-    el.loop = false;
-    if (el.ended || el.paused) play(el);
-    only(el);
-    stopAllExcept(el);
-    if (!el._watch) {
-      el._watch = function(){
-        if (mode !== 'idle') return;
-        var d = el.duration;
-        if (!d || !isFinite(d)) return;
-        if (d - el.currentTime < 0.36 && d - el.currentTime > 0.08) crossIdle();
-      };
-      el.addEventListener('timeupdate', el._watch);
-    }
+    still();
   }
-  /* تبديل ناعم بين نسختين من نفس مقطع الأيدل عشان نقطة التكرار متبانش */
-  function crossIdle(){
-    if (mode !== 'idle' || swapped) return;
-    swapped = true;
-    var from = idleFront, to = idleBack;
-    to.loop = false;
-    play(to);
-    to.style.opacity = '1';
-    from.style.opacity = '0';
-    idleFront = to; idleBack = from;
-    setTimeout(function(){ pause(from); swapped = false; }, 220);
+
+  function playOnce(el, name, after){
+    if (!el || !el.src) { if (after) after(); return false; }
+    mode = name;
+    start(el);
+    show(el);
+    el.onended = function(){ el.onended = null; if (after) after(); };
+    return true;
   }
 
   function talk(){
     if (mode === 'fall' || mode === 'drink' || mode === 'sleep') return;
-    if (!URLS.talk.length) return;
-    var wasTalk = (mode === 'talk') && !talkV.paused && !talkV.ended;
+    if (!talkV.src) return;
     mode = 'talk';
-    talkActive = Date.now() + 1200;
-    if (!wasTalk) {
-      play(talkV);
-      only(talkV);
-      stopAllExcept(talkV);
-      talkV.onended = function(){
-        if (mode !== 'talk') return;
-        if (Date.now() < talkActive) { play(talkV); }
-        else { toIdle(); }
-      };
-    }
-    if (talkTimer) clearTimeout(talkTimer);
-    talkTimer = setTimeout(function(){
-      talkTimer = 0;
-      if (mode === 'talk' && (talkV.paused || talkV.ended)) toIdle();
-    }, 1400);
-  }
-
-  function once(el, name, after){
-    if (!el || !el.src) { if (after) after(); return false; }
-    mode = name;
-    play(el);
-    only(el);
-    stopAllExcept(el);
-    el.onended = function(){ if (after) after(); };
-    return true;
+    start(talkV);
+    show(talkV);
+    talkV.onended = function(){ talkV.onended = null; if (mode === 'talk') toIdle(); };
   }
 
   function fall(){
     if (falling || mode === 'fall') return;
     falling = true;
-    once(fallV, 'fall', function(){ falling = false; toIdle(); });
+    playOnce(fallV, 'fall', function(){ falling = false; toIdle(); });
     setTimeout(function(){ if (falling) { falling = false; toIdle(); } }, 9000);
   }
 
@@ -153,23 +109,22 @@
     idle: toIdle,
     talk: talk,
     fall: fall,
-    drink: function(){ if (mode === 'fall') return; once(drinkV, 'drink', toIdle); },
+    drink: function(){ if (mode === 'fall') return; playOnce(drinkV, 'drink', toIdle); },
     sleep: function(){
       if (mode === 'fall') return;
       if (!sleepV || !sleepV.src) { toIdle(); return; }
       mode = 'sleep';
-      play(sleepV);
-      only(sleepV);
-      stopAllExcept(sleepV);
+      start(sleepV);
+      show(sleepV);
       sleepV.onended = function(){ /* بتفضل على آخر لقطة وهي نايمة */ };
     },
+    wave: function(){ playOnce(idleV, 'wave', toIdle); },
     state: function(){ return mode; },
     warm: function(){ for (var i = 0; i < all.length; i++) { try { all[i].load(); } catch(e){} } }
   };
 
   toIdle();
-  /* بنسخّن باقي المقاطع في وقت الفراغ عشان أول تاتش يبقى جاهز */
-  var warmTimer = setTimeout(function(){ if (window.DUCKCLIP) window.DUCKCLIP.warm(); }, 1200);
+  setTimeout(function(){ if (window.DUCKCLIP) window.DUCKCLIP.warm(); }, 1500);
 
   /* دبل تاتش على الرجلين: تقع */
   var lastTap = 0;
