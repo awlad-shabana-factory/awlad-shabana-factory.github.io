@@ -15,170 +15,159 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; overflow:hidden; }
   body { font-family:'Segoe UI',Tahoma,Arial,sans-serif; background:#8ed1ff; user-select:none; }
-  #world { position:fixed; inset:0; overflow:hidden; background:linear-gradient(180deg,#8ed1ff 0%,#bde6ff 45%,#e8f7ff 62%,#d9f2c4 62%,#c4e8a8 100%); transition:filter .8s; }
-  body.night #world { filter:brightness(.45) saturate(.75) hue-rotate(-12deg); }
-  /* sky */
-  .cloud { position:absolute; opacity:.9; animation:drift linear infinite; }
-  @keyframes drift { from { transform:translateX(0); } to { transform:translateX(-140vw); } }
-  #sun { position:absolute; top:18px; left:18px; width:92px; height:92px; cursor:pointer; animation:spin 26s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  /* lake */
-  #lake { position:absolute; left:4%; bottom:5%; width:92%; height:17%; background:radial-gradient(ellipse at 50% 20%,#a5e6ff,#4fb8e8 72%); border-radius:50%; box-shadow:inset 0 8px 22px rgba(255,255,255,.5), 0 4px 10px rgba(0,60,90,.12); cursor:pointer; }
-  #lake::after { content:''; position:absolute; inset:14% 8% auto 8%; height:26%; background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(255,255,255,.45),transparent 60%); }
-  /* grass */
-  #grass { position:absolute; left:0; right:0; bottom:0; height:9%; background:linear-gradient(180deg,#b6e388,#8fd45f); cursor:pointer; }
-  .tuft { position:absolute; bottom:60%; width:26px; height:30px; }
-  /* duck */
-  #duckWrap { position:absolute; left:50%; bottom:26%; width:min(70vw,320px); transform:translateX(-50%); animation:bob 2.6s ease-in-out infinite alternate; z-index:6; }
-  @keyframes bob { from { transform:translateX(-50%) translateY(0); } to { transform:translateX(-50%) translateY(-10px); } }
-  #duckSvg { width:100%; height:auto; display:block; overflow:visible; cursor:pointer; }
-  #headGrp { transform-origin:110px 142px; }
-  #wing { transform-origin:74px 160px; }
-  .flap #wing { animation:flap .34s ease-in-out 2; }
-  @keyframes flap { 50% { transform:rotate(-22deg); } }
-  .tilt #headGrp { animation:tilt .6s ease-in-out; }
-  @keyframes tilt { 30% { transform:rotate(-13deg); } 65% { transform:rotate(9deg); } }
-  .drink #duckWrap { animation:drink .9s ease-in-out; }
-  @keyframes drink { 40% { transform:translateX(-50%) rotate(-9deg) translateY(6px); } }
-  .eat #headGrp { animation:eat .34s ease-in-out 4; }
-  @keyframes eat { 50% { transform:rotate(6deg) translateY(3px); } }
-  .jump #duckWrap { animation:jump .55s ease-out; }
-  @keyframes jump { 40% { transform:translateX(-50%) translateY(-38px) scale(1.04); } }
-  .blink #eyes { animation:blink 2.6s ease-in-out infinite; transform-origin:110px 84px; }
-  @keyframes blink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
-  /* duckling */
-  #duckling { position:absolute; left:11%; bottom:13%; width:86px; z-index:5; cursor:pointer; animation:bob2 2s ease-in-out infinite alternate; }
-  @keyframes bob2 { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-6px) rotate(3deg); } }
-  /* items */
-  #items { position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:min(3vw,14px); z-index:20; padding:0 8px; }
+
+  /* ---------- المشهد ---------- */
+  #stage { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+           width:max(100vw, calc(100vh * 0.5628)); width:max(100vw, calc(100svh * 0.5628));
+           aspect-ratio:810/1439; height:auto; }
+  #scene { position:absolute; inset:0; background:#bfe9ff center/cover no-repeat;
+           transform-origin:50% 62%; animation:breathe 5s ease-in-out infinite alternate; }
+  @keyframes breathe { from { transform:scale(1); } to { transform:scale(1.012); } }
+  #scene.pulse { animation:pulseA .5s ease-out; }
+  @keyframes pulseA { 40% { transform:scale(1.045); } }
+  #scene.jump { animation:jumpA .65s ease-out; }
+  @keyframes jumpA { 35% { transform:translateY(-2.4%) scale(1.03); } 70% { transform:translateY(.7%) scale(1.005); } }
+  #scene.tilt { animation:tiltA .75s ease-in-out; }
+  @keyframes tiltA { 30% { transform:rotate(-1.5deg) scale(1.02); } 65% { transform:rotate(1deg) scale(1.01); } }
+  body.night #scene { filter:brightness(.5) saturate(.8) hue-rotate(-10deg); }
+
+  /* ---------- نقاط اللمس ---------- */
+  .hs { position:absolute; border-radius:50%; cursor:pointer; z-index:5; }
+  .hs:active { background:rgba(255,255,255,.12); }
+
+  /* ---------- إكسسوارات ---------- */
+  .acc { position:absolute; pointer-events:none; opacity:0; transition:opacity .35s; z-index:6; }
+  .acc.show { opacity:1; }
+  #accHearts { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .35s; z-index:6; }
+  #accHearts.show { opacity:1; }
+  .heart { position:absolute; font-size:26px; animation:floatUp 2.6s ease-in-out infinite; }
+  @keyframes floatUp { 50% { transform:translateY(-14px) scale(1.12); } }
+
+  /* ---------- فقاعة الكلام ---------- */
+  #bubble { position:absolute; left:50%; top:3.5%; transform:translateX(-50%) scale(.85);
+            background:#fff; color:#d6336c; font-weight:bold; font-size:17px; padding:10px 18px;
+            border-radius:22px; box-shadow:0 8px 20px rgba(0,0,0,.16); white-space:nowrap;
+            opacity:0; transition:opacity .2s, transform .2s; z-index:8; pointer-events:none; }
+  #bubble.show { opacity:1; transform:translateX(-50%) scale(1); }
+
+  /* ---------- المؤثرات ---------- */
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:12; }
+  .bub { position:absolute; border-radius:50%; background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.85); }
+  .drop { position:absolute; width:10px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#7fd4ff; }
+  .spark { position:absolute; font-size:22px; }
+
+  /* ---------- الشريط السفلي ---------- */
+  #items { position:fixed; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:min(3.4vw,14px); z-index:20; padding:0 8px; }
   .item { width:min(15vw,66px); height:min(15vw,66px); border-radius:50%; border:none; background:#fff; box-shadow:0 5px 0 rgba(0,0,0,.13), 0 8px 16px rgba(0,0,0,.12); font-size:min(7.5vw,32px); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .08s; }
   .item:active { transform:scale(.9); }
   .item.on { background:#ffe066; box-shadow:0 0 0 4px #ffd43b, 0 5px 0 rgba(0,0,0,.13); }
-  #micBtn.rec { background:#ff6b6b; animation:pulse .8s ease-in-out infinite; }
-  @keyframes pulse { 50% { transform:scale(1.12); box-shadow:0 0 0 10px rgba(255,107,107,.25); } }
-  /* food picker */
-  #foodPicker { position:absolute; left:50%; bottom:calc(10px + min(15vw,66px) + 16px); transform:translateX(-50%) translateY(10px); background:#fff; border-radius:26px; padding:10px 14px; display:none; gap:14px; box-shadow:0 10px 24px rgba(0,0,0,.18); z-index:30; }
+
+  /* ---------- اختيار الأكل ---------- */
+  #foodPicker { position:fixed; left:50%; bottom:calc(10px + min(15vw,66px) + 16px); transform:translateX(-50%) translateY(10px); background:#fff; border-radius:26px; padding:10px 14px; display:none; gap:14px; box-shadow:0 10px 24px rgba(0,0,0,.18); z-index:30; }
   #foodPicker.show { display:flex; }
   #foodPicker button { width:64px; height:64px; border-radius:50%; border:3px solid #ffe3ef; background:#fff; font-size:32px; cursor:pointer; }
-  /* overlays */
-  #night { position:absolute; inset:0; background:radial-gradient(circle at 50% 30%,#1b2a4a,#0b1226); opacity:0; pointer-events:none; transition:opacity .9s; z-index:10; }
-  body.night #night { opacity:.55; pointer-events:auto; }
-  #zzz { position:absolute; right:26%; bottom:56%; font-size:30px; color:#fff; opacity:0; z-index:12; font-weight:bold; }
-  body.night #zzz { opacity:.9; animation:zzz 3s ease-in-out infinite; }
-  @keyframes zzz { 50% { transform:translateY(-16px); opacity:.5; } }
-  #bubbleLayer { position:absolute; inset:0; pointer-events:none; z-index:8; }
-  .bub { position:absolute; border-radius:50%; background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.8); }
-  .drop { position:absolute; width:10px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#7fd4ff; z-index:9; }
-  #listen { position:absolute; left:50%; bottom:calc(10px + min(15vw,66px) + 18px); transform:translateX(-50%); background:rgba(255,255,255,.92); border-radius:20px; padding:8px 16px; font-size:15px; font-weight:bold; color:#c92a2a; display:none; z-index:30; }
-  #listen.show { display:block; }
-  /* home: long press only */
-  #home { position:absolute; top:12px; right:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.85); border:3px solid #fff; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
+
+  /* ---------- ميكروفون ---------- */
+  #micBadge { position:fixed; top:12px; left:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.92); border:3px solid #adb5bd; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
+  #micBadge.on { border-color:#40c057; animation:micPulse 1.8s ease-in-out infinite; }
+  #micBadge.hear { border-color:#fd7e14; background:#fff4e6; }
+  #micBadge.off { border-color:#adb5bd; opacity:.75; }
+  @keyframes micPulse { 50% { box-shadow:0 0 0 9px rgba(64,192,87,.16); } }
+
+  /* ---------- شاشة الإذن ---------- */
+  #perm { position:fixed; inset:0; background:rgba(255,255,255,.82); display:none; align-items:center; justify-content:center; z-index:60; padding:18px; }
+  #perm.show { display:flex; }
+  .permCard { background:#fff; border-radius:28px; padding:24px 20px 18px; text-align:center; max-width:340px; box-shadow:0 14px 40px rgba(0,0,0,.18); border:4px solid #ffe3ef; }
+  .permDuck { font-size:54px; line-height:1; margin-bottom:4px; }
+  .permCard h2 { font-size:21px; color:#d6336c; margin-bottom:10px; }
+  .permCard p { font-size:15px; color:#495057; line-height:1.75; margin-bottom:16px; }
+  .permCard button { display:block; width:100%; border:none; border-radius:18px; padding:14px; font-family:inherit; font-size:17px; font-weight:bold; margin-bottom:10px; cursor:pointer; }
+  #permYes { background:linear-gradient(135deg,#f06595,#7048e8); color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.14); }
+  #permNo { background:#f1f3f5; color:#495057; }
+
+  /* ---------- نوم ---------- */
+  #night { position:fixed; inset:0; background:radial-gradient(circle at 50% 30%,#1b2a4a,#0b1226); opacity:0; pointer-events:none; transition:opacity .9s; z-index:10; }
+  body.night #night { opacity:.5; pointer-events:auto; }
+  #zzz { position:fixed; right:28%; top:38%; font-size:32px; opacity:0; z-index:14; }
+  body.night #zzz { opacity:.95; animation:zzz 3s ease-in-out infinite; }
+  @keyframes zzz { 50% { transform:translateY(-18px); opacity:.5; } }
+
+  /* ---------- الرئيسية: ضغط طويل ---------- */
+  #home { position:fixed; top:12px; right:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.9); border:3px solid #fff; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
   #home svg { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); transform:rotate(-90deg); }
   #home circle.ring { fill:none; stroke:#40c057; stroke-width:4; stroke-dasharray:132; stroke-dashoffset:132; transition:stroke-dashoffset .1s linear; }
 </style>
 </head>
 <body>
-<div id="world">
-  <svg id="sun" viewBox="0 0 100 100">
-    <g stroke="#ffd43b" stroke-width="6" stroke-linecap="round">
-      <line x1="50" y1="4" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="96"/>
-      <line x1="4" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="96" y2="50"/>
-      <line x1="17" y1="17" x2="26" y2="26"/><line x1="74" y1="74" x2="83" y2="83"/>
-      <line x1="83" y1="17" x2="74" y2="26"/><line x1="26" y1="74" x2="17" y2="83"/>
-    </g>
-    <circle cx="50" cy="50" r="26" fill="#ffd43b"/>
-    <circle cx="42" cy="46" r="3.2" fill="#7a5b00"/><circle cx="58" cy="46" r="3.2" fill="#7a5b00"/>
-    <path d="M40 58 q10 8 20 0" stroke="#7a5b00" stroke-width="3" fill="none" stroke-linecap="round"/>
-  </svg>
-  <svg class="cloud" style="top:8%;left:60%;width:130px;animation-duration:70s" viewBox="0 0 120 60"><g fill="#fff" opacity=".95"><ellipse cx="40" cy="38" rx="30" ry="18"/><ellipse cx="66" cy="30" rx="24" ry="20"/><ellipse cx="88" cy="40" rx="20" ry="14"/></g></svg>
-  <svg class="cloud" style="top:22%;left:20%;width:100px;animation-duration:95s;animation-delay:-20s" viewBox="0 0 120 60"><g fill="#fff" opacity=".85"><ellipse cx="40" cy="38" rx="28" ry="16"/><ellipse cx="70" cy="32" rx="22" ry="18"/></g></svg>
 
-  <div id="lake"></div>
-  <div id="grass">
-    <svg class="tuft" style="left:8%" viewBox="0 0 26 30"><path d="M13 30 C6 20 6 12 13 4 C20 12 20 20 13 30" fill="#6fbf3f"/></svg>
-    <svg class="tuft" style="left:80%" viewBox="0 0 26 30"><path d="M13 30 C6 20 6 12 13 4 C20 12 20 20 13 30" fill="#6fbf3f"/></svg>
-    <svg class="tuft" style="left:62%" viewBox="0 0 26 30"><path d="M13 30 C6 20 6 12 13 4 C20 12 20 20 13 30" fill="#7ccb4b"/></svg>
-  </div>
+<div id="stage">
+  <div id="scene">
+    <div class="hs" data-act="bow"    style="left:22%;top:16%;width:40%;height:14%"></div>
+    <div class="hs" data-act="ask"    style="left:22%;top:28%;width:50%;height:28%"></div>
+    <div class="hs" data-act="laugh"  style="left:26%;top:60%;width:42%;height:18%"></div>
+    <div class="hs" data-act="quack"  style="left:20%;top:76%;width:50%;height:12%"></div>
+    <div class="hs" data-act="sun"    style="left:63%;top:2%;width:25%;height:17%"></div>
+    <div class="hs" data-act="lake"   style="left:0%;top:50%;width:32%;height:17%"></div>
+    <div class="hs" data-act="bucket" style="left:0%;top:78%;width:26%;height:12%"></div>
+    <div class="hs" data-act="flower" style="left:82%;top:78%;width:18%;height:11%"></div>
 
-  <div id="duckling">
-    <svg viewBox="0 0 100 100">
-      <ellipse cx="50" cy="70" rx="30" ry="24" fill="#ffe066"/>
-      <circle cx="50" cy="40" r="24" fill="#ffe066"/>
-      <path d="M50 44 q14 3 14 8 q0 6 -14 8 q-14 -2 -14 -8 q0 -5 14 -8" fill="#f59f00"/>
-      <circle cx="41" cy="35" r="4" fill="#3b2f2f"/><circle cx="59" cy="35" r="4" fill="#3b2f2f"/>
-      <circle cx="42.5" cy="33.5" r="1.6" fill="#fff"/><circle cx="60.5" cy="33.5" r="1.6" fill="#fff"/>
-      <path d="M30 86 q10 6 20 0" stroke="#f59f00" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M50 86 q10 6 20 0" stroke="#f59f00" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <svg class="acc" id="accCap" viewBox="0 0 200 120" style="left:26%;top:11%;width:36%">
+      <path d="M20 92 q80 -78 160 0 q-80 -20 -160 0" fill="#4c6ef5"/>
+      <rect x="10" y="84" width="180" height="20" rx="10" fill="#3b5bdb"/>
+      <circle cx="100" cy="24" r="13" fill="#ffd43b"/>
     </svg>
-  </div>
-
-  <div id="duckWrap">
-    <svg id="duckSvg" viewBox="0 0 220 240">
-      <ellipse cx="110" cy="228" rx="62" ry="10" fill="rgba(0,0,0,.10)"/>
-      <g id="feet">
-        <path d="M84 212 q12 -8 24 0 q-4 12 -24 0" fill="#f59f00"/>
-        <path d="M112 212 q12 -8 24 0 q-4 12 -24 0" fill="#f59f00"/>
-      </g>
-      <ellipse id="ring" cx="110" cy="196" rx="74" ry="24" fill="none" stroke="#ff8fab" stroke-width="17" opacity="0"/>
-      <ellipse id="body" cx="110" cy="162" rx="62" ry="56" fill="#ffd43b"/>
-      <ellipse id="belly" cx="110" cy="176" rx="42" ry="38" fill="#ffe98a"/>
-      <path id="wing" d="M64 148 q-18 20 4 32 q20 8 24 -14 q-6 -16 -28 -18" fill="#f0b429"/>
-      <g id="headGrp">
-        <circle id="head" cx="110" cy="92" r="52" fill="#ffd43b"/>
-        <ellipse cx="80" cy="108" rx="12" ry="8" fill="#ffb3c1" opacity=".85"/>
-        <ellipse cx="140" cy="108" rx="12" ry="8" fill="#ffb3c1" opacity=".85"/>
-        <g id="eyes">
-          <ellipse cx="94" cy="84" rx="8.5" ry="10.5" fill="#3b2f2f"/>
-          <ellipse cx="126" cy="84" rx="8.5" ry="10.5" fill="#3b2f2f"/>
-          <circle cx="97" cy="80" r="3" fill="#fff"/><circle cx="129" cy="80" r="3" fill="#fff"/>
-        </g>
-        <g id="eyesClosed" opacity="0">
-          <path d="M86 84 q8 8 16 0" stroke="#3b2f2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          <path d="M118 84 q8 8 16 0" stroke="#3b2f2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        </g>
-        <g id="beak">
-          <path d="M110 96 q24 2 24 11 q0 11 -24 13 q-24 -2 -24 -13 q0 -9 24 -11" fill="#f59f00"/>
-          <path d="M92 108 q18 5 36 0" stroke="#d97f00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        </g>
-        <g id="bow" opacity="0">
-          <path d="M138 44 l22 -12 l-2 22 z" fill="#f06595"/>
-          <path d="M138 44 l-22 -12 l2 22 z" fill="#f06595"/>
-          <circle cx="138" cy="44" r="7" fill="#e64980"/>
-        </g>
-        <g id="cap" opacity="0">
-          <path d="M62 58 q48 -42 96 0 q-48 -14 -96 0" fill="#4c6ef5"/>
-          <rect x="54" y="54" width="112" height="10" rx="5" fill="#3b5bdb"/>
-          <circle cx="110" cy="24" r="7" fill="#ffd43b"/>
-        </g>
-      </g>
+    <svg class="acc" id="accCrown" viewBox="0 0 200 120" style="left:28%;top:9%;width:32%">
+      <path d="M20 96 L20 40 L58 70 L100 26 L142 70 L180 40 L180 96 Z" fill="#ffd43b" stroke="#e8a90a" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="100" cy="34" r="9" fill="#f06595"/>
+      <circle cx="42" cy="48" r="8" fill="#74c0fc"/>
+      <circle cx="158" cy="48" r="8" fill="#74c0fc"/>
     </svg>
-  </div>
+    <div id="accHearts">
+      <span class="heart" style="left:16%;top:34%;animation-delay:0s">💗</span>
+      <span class="heart" style="left:76%;top:30%;animation-delay:.5s">💖</span>
+      <span class="heart" style="left:22%;top:56%;animation-delay:1s">💕</span>
+      <span class="heart" style="left:72%;top:58%;animation-delay:1.5s">💗</span>
+    </div>
 
-  <div id="bubbleLayer"></div>
-  <div id="zzz">💤</div>
-  <div id="night"></div>
-
-  <div id="listen">🎤 بطّتك بتسمعك…</div>
-
-  <div id="items">
-    <button class="item" id="waterBtn" title="مية">🥤</button>
-    <button class="item" id="foodBtn" title="أكل">🍎</button>
-    <button class="item" id="bathBtn" title="حمام">🛁</button>
-    <button class="item" id="micBtn" title="كلام">🎤</button>
-    <button class="item" id="dressBtn" title="شكل جديد">🎀</button>
-    <button class="item" id="sleepBtn" title="نوم">⭐</button>
-  </div>
-
-  <div id="foodPicker">
-    <button data-food="apple">🍎</button>
-    <button data-food="banana">🍌</button>
-  </div>
-
-  <div id="home">
-    <span>🏠</span>
-    <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
+    <div id="bubble"></div>
   </div>
 </div>
+
+<div id="fx"></div>
+<div id="night"></div>
+<div id="zzz">💤</div>
+
+<div id="micBadge" class="off" title="الميكروفون">🎤</div>
+
+<div id="items">
+  <button class="item" id="waterBtn" title="مية">🥤</button>
+  <button class="item" id="foodBtn" title="أكل">🍎</button>
+  <button class="item" id="bathBtn" title="حمام">🛁</button>
+  <button class="item" id="dressBtn" title="شكل جديد">🎀</button>
+  <button class="item" id="sleepBtn" title="نوم">⭐</button>
+</div>
+
+<div id="foodPicker">
+  <button data-food="apple">🍎</button>
+  <button data-food="banana">🍌</button>
+</div>
+
+<div id="perm">
+  <div class="permCard">
+    <div class="permDuck">🦆</div>
+    <h2>خلّي البطّة تسمعك</h2>
+    <p id="permMsg">البطّة بتحب تسمع صوتك، وبعد ما تخلصي كلام تقول نفس الكلام بصوت مضحك. محتاجة إذن الميكروفون مرة واحدة بس.</p>
+    <button id="permYes">تمام، اسمعيني 🎤</button>
+    <button id="permNo">مش دلوقتي</button>
+  </div>
+</div>
+
+<div id="home">
+  <span>🏠</span>
+  <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
+</div>
+
+<script src="scene.js"></script>
 <script src="duck-voice.js"></script>
 <script src="duck.js"></script>
 </body>
