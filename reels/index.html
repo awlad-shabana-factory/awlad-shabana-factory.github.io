@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 <button id="cr" aria-label="credits">ℹ</button><button id="mute" aria-label="sound">🔇</button><div id="start"><div>🔊</div><p>اضغطي للبدء</p></div>
 <div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2>
 <p>الحروف والأرقام والألوان: رسوم عملناها بأنفسنا (أصلية، من غير حقوق لحد).</p>
-<p>الحيوانات: فيديوهات من ويكيميديا كومنز بتراخيص حرة (CC0 / ملك عام / CC BY / CC BY-SA)، مقصوصة ومصغّرة. التفاصيل:</p>
+<p>الحيوانات: فيديوهات من ويكيميديا كومنز بتراخيص حرة (CC0 / ملك عام / CC BY / CC BY-SA)، اتعدّلت (قصّ وتصغير وإضافة الاسم) وبنفس الترخيص. التفاصيل:</p>
 <div id="credits"></div></div>
 <script src="meta.js?v=2"></script>
 <script src="clips-1.js?v=2"></script>
@@ -53,6 +53,9 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 <script src="clips-6.js?v=2"></script>
 <script src="clips-7.js?v=2"></script>
 <script src="clips-8.js?v=2"></script>
+<script src="clips-9.js?v=2"></script>
+<script src="clips-10.js?v=2"></script>
+<script src="clips-11.js?v=2"></script>
 <script>
 (function(){
 var M=window.META||[],R=window.REELS=window.REELS||{},feed=document.getElementById('feed'),cur='all';
@@ -105,7 +108,7 @@ CATS.forEach(function(c){var b=document.createElement('button');b.textContent=c[
   b.onclick=function(){cur=c[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';build()};ch.appendChild(b)});
 var cr=document.getElementById('credits'),sh=document.getElementById('sheet');
 M.filter(function(m){return m.lic}).forEach(function(m){var r=document.createElement('div');r.className='row';
-  var a=document.createElement('a');a.href=m.src;a.target='_blank';a.rel='noopener';a.textContent=m.title;
+  var a=document.createElement('a');a.href=m.src;a.target='_blank';a.rel='noopener';a.textContent=m.file||m.title;
   r.appendChild(a);r.appendChild(document.createTextNode(' — '+m.by+' — '+m.lic));cr.appendChild(r)});
 document.getElementById('cr').onclick=function(){sh.className='show'};
 document.getElementById('x').onclick=function(){sh.className=''};
