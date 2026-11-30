@@ -187,6 +187,7 @@
   }
   function laugh(cx, cy){
     voice('laugh', 'ههههههه');
+    if (window.DUCKCLIP && window.DUCKCLIP.belly) window.DUCKCLIP.belly();
     bubble('ههههههه');
     pulse('jump', 700);
     particles('spark:💛', 4, cx, cy);
@@ -207,6 +208,7 @@
       else if (act === 'bow') {
         voice('love', 'أنا بحبك');
         bubble('قوسي حلو؟ 💗');
+        if (window.DUCKCLIP && window.DUCKCLIP.shy) window.DUCKCLIP.shy();
         pulse('tilt', 800);
         particles('spark:💗', 4, x, y);
       }
@@ -217,11 +219,13 @@
       }
       else if (act === 'lake') {
         splash(); particles('bub', 6, x, y);
+        if (window.DUCKCLIP && window.DUCKCLIP.wing) window.DUCKCLIP.wing();
         setTimeout(function(){ voice('quack', 'كواك كواك'); bubble('كواك كواك'); }, 320);
       }
       else if (act === 'bucket') {
         particles('drop', 6, x, y);
         voice('water', 'آآه، ميّة حلوة!');
+        if (window.DUCKCLIP && window.DUCKCLIP.drink) window.DUCKCLIP.drink();
         bubble('آآه، ميّة حلوة!');
         pulse('tilt', 800);
       }
