@@ -23,13 +23,13 @@
   #sun { position:absolute; top:18px; left:18px; width:92px; height:92px; cursor:pointer; animation:spin 26s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
   /* lake */
-  #lake { position:absolute; left:-6%; bottom:-4%; width:112%; height:26%; background:radial-gradient(ellipse at 50% 0%,#8fdcff,#4fb8e8 70%); border-radius:50% 50% 0 0 / 34% 34% 0 0; box-shadow:inset 0 10px 30px rgba(255,255,255,.45); cursor:pointer; }
+  #lake { position:absolute; left:4%; bottom:5%; width:92%; height:17%; background:radial-gradient(ellipse at 50% 20%,#a5e6ff,#4fb8e8 72%); border-radius:50%; box-shadow:inset 0 8px 22px rgba(255,255,255,.5), 0 4px 10px rgba(0,60,90,.12); cursor:pointer; }
   #lake::after { content:''; position:absolute; inset:14% 8% auto 8%; height:26%; background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(255,255,255,.45),transparent 60%); }
   /* grass */
   #grass { position:absolute; left:0; right:0; bottom:0; height:9%; background:linear-gradient(180deg,#b6e388,#8fd45f); cursor:pointer; }
   .tuft { position:absolute; bottom:60%; width:26px; height:30px; }
   /* duck */
-  #duckWrap { position:absolute; left:50%; bottom:24%; width:min(66vw,300px); transform:translateX(-50%); animation:bob 2.6s ease-in-out infinite alternate; z-index:6; }
+  #duckWrap { position:absolute; left:50%; bottom:26%; width:min(70vw,320px); transform:translateX(-50%); animation:bob 2.6s ease-in-out infinite alternate; z-index:6; }
   @keyframes bob { from { transform:translateX(-50%) translateY(0); } to { transform:translateX(-50%) translateY(-10px); } }
   #duckSvg { width:100%; height:auto; display:block; overflow:visible; cursor:pointer; }
   #headGrp { transform-origin:110px 142px; }
@@ -47,7 +47,7 @@
   .blink #eyes { animation:blink 2.6s ease-in-out infinite; transform-origin:110px 84px; }
   @keyframes blink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
   /* duckling */
-  #duckling { position:absolute; left:12%; bottom:17%; width:88px; z-index:5; cursor:pointer; animation:bob2 2s ease-in-out infinite alternate; }
+  #duckling { position:absolute; left:11%; bottom:13%; width:86px; z-index:5; cursor:pointer; animation:bob2 2s ease-in-out infinite alternate; }
   @keyframes bob2 { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-6px) rotate(3deg); } }
   /* items */
   #items { position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:min(3vw,14px); z-index:20; padding:0 8px; }
@@ -122,7 +122,7 @@
       <ellipse id="ring" cx="110" cy="196" rx="74" ry="24" fill="none" stroke="#ff8fab" stroke-width="17" opacity="0"/>
       <ellipse id="body" cx="110" cy="162" rx="62" ry="56" fill="#ffd43b"/>
       <ellipse id="belly" cx="110" cy="176" rx="42" ry="38" fill="#ffe98a"/>
-      <path id="wing" d="M64 148 q-18 20 4 32 q20 8 24 -14 q-6 -16 -28 -18" fill="#f7c948"/>
+      <path id="wing" d="M64 148 q-18 20 4 32 q20 8 24 -14 q-6 -16 -28 -18" fill="#f0b429"/>
       <g id="headGrp">
         <circle id="head" cx="110" cy="92" r="52" fill="#ffd43b"/>
         <ellipse cx="80" cy="108" rx="12" ry="8" fill="#ffb3c1" opacity=".85"/>
