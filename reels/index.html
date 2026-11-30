@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>ريلز سيليا</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff}
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.item{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#222;overflow:hidden}
+.item video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#222}
+.heart{position:absolute;font-size:90px;pointer-events:none;animation:pop .8s ease-out forwards}
+@keyframes pop{0%{transform:scale(.3);opacity:1}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5) translateY(-60px);opacity:0}}
+#chips{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;background:linear-gradient(#0008,#0000);overflow-x:auto;scrollbar-width:none}
+#chips button{flex:none;border:0;border-radius:18px;padding:7px 14px;font:600 15px inherit;font-family:inherit;color:#fff;background:#0005;backdrop-filter:blur(4px)}
+#chips button.on{background:#fff;color:#111}
+#cr{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:10px;z-index:5;border:0;border-radius:50%;width:34px;height:34px;background:#0006;color:#fff;font-size:17px}
+#sheet{position:fixed;inset:0;z-index:9;background:#000d;display:none;overflow:auto;padding:20px 18px 40px}
+#sheet.show{display:block}
+#sheet h2{margin:0 0 6px}
+#sheet p{font-size:14px;line-height:1.7;margin:6px 0;opacity:.92}
+#sheet .row{border-top:1px solid #fff3;padding:8px 0;font-size:13px;line-height:1.6;direction:ltr;text-align:left}
+#sheet a{color:#8cf}
+#x{position:sticky;top:0;float:left;border:0;background:#fff;color:#111;border-radius:50%;width:36px;height:36px;font-size:18px}
+#hint{position:fixed;left:0;right:0;bottom:70px;text-align:center;z-index:4;font-size:44px;pointer-events:none;animation:hint 2.2s ease-in-out 3}
+@keyframes hint{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-30px);opacity:.3}}
+</style>
+</head>
+<body>
+<div id="chips"></div>
+<div id="feed"></div>
+<div id="hint">👆</div>
+<button id="cr" aria-label="credits">ℹ</button>
+<div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2>
+<p>الحروف والأرقام والألوان: رسوم عملناها بأنفسنا (أصلية، من غير حقوق لحد).</p>
+<p>الحيوانات: فيديوهات من ويكيميديا كومنز بتراخيص حرة (CC0 / ملك عام / CC BY / CC BY-SA)، مقصوصة ومصغّرة. التفاصيل:</p>
+<div id="credits"></div></div>
+<script src="meta.js?v=1"></script>
+<script src="clips-1.js?v=1"></script>
+<script src="clips-2.js?v=1"></script>
+<script src="clips-3.js?v=1"></script>
+<script src="clips-4.js?v=1"></script>
+<script>
+(function(){
+var M=window.META||[],R=window.REELS=window.REELS||{},feed=document.getElementById('feed'),cur='all';
+var CATS=[['all','الكل'],['animals','حيوانات'],['numbers','أرقام'],['colors','ألوان'],['letters','حروف']];
+function urlFor(id){
+  if(!R[id])return null;var v=R[id];if(typeof v!=='string')return v.u;
+  var b=atob(v),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+  var u=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));R[id]={u:u};return u;
+}
+function shuffleMix(list){ // interleave categories so it feels varied
+  var g={};list.forEach(function(m){(g[m.c]=g[m.c]||[]).push(m)});
+  var ks=Object.keys(g),out=[],more=true,i=0;
+  while(more){more=false;ks.forEach(function(k){if(g[k][i]){out.push(g[k][i]);more=true}});i++}
+  return out;
+}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  var it=e.target,v=it.querySelector('video');
+  if(e.isIntersecting&&e.intersectionRatio>0.6){
+    if(!v.src){var u=urlFor(it.dataset.id);if(u)v.src=u}
+    v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});
+    var n=it.nextElementSibling;if(n){var nv=n.querySelector('video');if(nv&&!nv.src){var nu=urlFor(n.dataset.id);if(nu){nv.src=nu;nv.load()}}}
+    var h=document.getElementById('hint');if(h&&it.previousElementSibling)h.remove();
+  }else{v.pause();if(Math.abs(it.offsetTop-feed.scrollTop)>feed.clientHeight*2){v.removeAttribute('src');v.load()}}
+})},{root:feed,threshold:[0,0.6]});
+function build(){
+  io.disconnect();feed.innerHTML='';
+  var list=cur==='all'?shuffleMix(M):M.filter(function(m){return m.c===cur});
+  list.forEach(function(m){
+    var d=document.createElement('div');d.className='item';d.dataset.id=m.id;
+    var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    d.appendChild(v);
+    var last=0;
+    d.addEventListener('click',function(ev){
+      var now=Date.now();
+      if(now-last<350){var h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=(ev.clientX-45)+'px';h.style.top=(ev.clientY-60)+'px';d.appendChild(h);setTimeout(function(){h.remove()},900)}
+      else{setTimeout(function(){if(Date.now()-last>=340){v.paused?v.play():v.pause()}},360)}
+      last=now;
+    });
+    feed.appendChild(d);io.observe(d);
+  });
+  feed.scrollTop=0;
+}
+var ch=document.getElementById('chips');
+CATS.forEach(function(c){var b=document.createElement('button');b.textContent=c[1];if(c[0]===cur)b.className='on';
+  b.onclick=function(){cur=c[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';build()};ch.appendChild(b)});
+var cr=document.getElementById('credits'),sh=document.getElementById('sheet');
+M.filter(function(m){return m.lic}).forEach(function(m){var r=document.createElement('div');r.className='row';
+  var a=document.createElement('a');a.href=m.src;a.target='_blank';a.rel='noopener';a.textContent=m.title;
+  r.appendChild(a);r.appendChild(document.createTextNode(' — '+m.by+' — '+m.lic));cr.appendChild(r)});
+document.getElementById('cr').onclick=function(){sh.className='show'};
+document.getElementById('x').onclick=function(){sh.className=''};
+build();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
