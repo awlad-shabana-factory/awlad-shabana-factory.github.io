@@ -67,7 +67,7 @@
             }
           }
         } catch(e){}
-        a.onended = function(){ a.onended = null; duckBusyUntil = Date.now() + 350; if (cb) cb(); };
+        a.onended = function(){ a.onended = null; duckBusyUntil = Date.now() + 350; if (window.DUCKCLIP) window.DUCKCLIP.idle(); if (cb) cb(); };
         a.currentTime = 0;
         var p = a.play();
         if (p && p.catch) p.catch(function(){ duckBusyUntil = Date.now() + 1200; if (fallbackText) tts(fallbackText); if (cb) setTimeout(cb, 1200); });
@@ -480,7 +480,7 @@
   var callIndex = 0;
   setInterval(function(){
     if (sleeping || capturing || Date.now() < duckBusyUntil) return;
-    if (Date.now() - lastTouch > 16000) {
+    if (false && Date.now() - lastTouch > 16000) {
       lastTouch = Date.now();
       var c = calls[callIndex % calls.length];
       callIndex++;
