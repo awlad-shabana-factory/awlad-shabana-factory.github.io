@@ -21,6 +21,9 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 #chips button{flex:none;border:0;border-radius:18px;padding:7px 14px;font:600 15px inherit;font-family:inherit;color:#fff;background:#0005;backdrop-filter:blur(4px)}
 #chips button.on{background:#fff;color:#111}
 #cr{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:10px;z-index:5;border:0;border-radius:50%;width:34px;height:34px;background:#0006;color:#fff;font-size:17px}
+#mute{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:54px;z-index:5;border:0;border-radius:50%;width:34px;height:34px;background:#0006;color:#fff;font-size:17px}
+#start{position:fixed;inset:0;z-index:20;background:linear-gradient(#ff5a78,#ffb347);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:110px}
+#start p{font-size:30px;font-weight:700;margin:10px}
 #sheet{position:fixed;inset:0;z-index:9;background:#000d;display:none;overflow:auto;padding:20px 18px 40px}
 #sheet.show{display:block}
 #sheet h2{margin:0 0 6px}
@@ -36,16 +39,20 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 <div id="chips"></div>
 <div id="feed"></div>
 <div id="hint">👆</div>
-<button id="cr" aria-label="credits">ℹ</button>
+<button id="cr" aria-label="credits">ℹ</button><button id="mute" aria-label="sound">🔇</button><div id="start"><div>🔊</div><p>اضغطي للبدء</p></div>
 <div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2>
 <p>الحروف والأرقام والألوان: رسوم عملناها بأنفسنا (أصلية، من غير حقوق لحد).</p>
 <p>الحيوانات: فيديوهات من ويكيميديا كومنز بتراخيص حرة (CC0 / ملك عام / CC BY / CC BY-SA)، مقصوصة ومصغّرة. التفاصيل:</p>
 <div id="credits"></div></div>
-<script src="meta.js?v=1"></script>
-<script src="clips-1.js?v=1"></script>
-<script src="clips-2.js?v=1"></script>
-<script src="clips-3.js?v=1"></script>
-<script src="clips-4.js?v=1"></script>
+<script src="meta.js?v=2"></script>
+<script src="clips-1.js?v=2"></script>
+<script src="clips-2.js?v=2"></script>
+<script src="clips-3.js?v=2"></script>
+<script src="clips-4.js?v=2"></script>
+<script src="clips-5.js?v=2"></script>
+<script src="clips-6.js?v=2"></script>
+<script src="clips-7.js?v=2"></script>
+<script src="clips-8.js?v=2"></script>
 <script>
 (function(){
 var M=window.META||[],R=window.REELS=window.REELS||{},feed=document.getElementById('feed'),cur='all';
@@ -75,7 +82,7 @@ function build(){
   var list=cur==='all'?shuffleMix(M):M.filter(function(m){return m.c===cur});
   list.forEach(function(m){
     var d=document.createElement('div');d.className='item';d.dataset.id=m.id;
-    var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    var v=document.createElement('video');v.muted=!window.__snd;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
     d.appendChild(v);
     var last=0;
     d.addEventListener('click',function(ev){
@@ -89,6 +96,11 @@ function build(){
   feed.scrollTop=0;
 }
 var ch=document.getElementById('chips');
+var st=document.getElementById('start'),mb=document.getElementById('mute');
+function setSnd(on){window.__snd=on;[].forEach.call(document.querySelectorAll('video'),function(v){v.muted=!on});mb.textContent=on?'🔊':'🔇'}
+st.onclick=function(){st.remove();setSnd(true);var it=[].filter.call(document.querySelectorAll('.item'),function(i){return Math.abs(i.offsetTop-feed.scrollTop)<5})[0]||feed.firstChild;var v=it.querySelector('video');if(v){if(!v.src){v.src=urlFor(it.dataset.id)}v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})}};
+mb.onclick=function(){setSnd(!window.__snd)};
+
 CATS.forEach(function(c){var b=document.createElement('button');b.textContent=c[1];if(c[0]===cur)b.className='on';
   b.onclick=function(){cur=c[0];[].forEach.call(ch.children,function(x){x.className=''});b.className='on';build()};ch.appendChild(b)});
 var cr=document.getElementById('credits'),sh=document.getElementById('sheet');
