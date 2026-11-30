@@ -7,20 +7,6 @@
   if (!scene) return;
   if (document.getElementById('clip')) return;
 
-  var v = document.createElement('video');
-  v.id = 'clip';
-  v.muted = true;
-  v.defaultMuted = true;
-  v.playsInline = true;
-  v.setAttribute('playsinline', '');
-  v.setAttribute('muted', '');
-  v.preload = 'auto';
-  v.disablePictureInPicture = true;
-  v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;' +
-                    'transition:opacity .2s linear;z-index:3;pointer-events:none';
-  scene.appendChild(v);
-
-  /* الصورة الثابتة تفضل تحت الفيديو، فلو المقطع مش موجود أو لسه بيحمّل يبان هو */
   var face = document.getElementById('face');
   if (face) face.style.display = 'none';
 
@@ -31,83 +17,113 @@
     drink: C.drink || '',
     sleep: C.sleep || ''
   };
-  var mode = 'idle', cur = '', talkIdx = -1, talkActive = 0, talkTimer = 0, falling = false, endedHandler = null;
+
+  function mkVideo(id){
+    var el = document.createElement('video');
+    el.id = id;
+    el.muted = true;
+    el.defaultMuted = true;
+    el.playsInline = true;
+    el.setAttribute('playsinline', '');
+    el.setAttribute('muted', '');
+    el.preload = 'auto';
+    el.disablePictureInPicture = true;
+    el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
+                       'opacity:0;transition:opacity .32s linear;z-index:3;pointer-events:none';
+    scene.appendChild(el);
+    return el;
+  }
+  var A = mkVideo('clip'), B = mkVideo('clipB');
+  var front = A, back = B;
+
+  var mode = 'idle', cur = '', talkIdx = -1, talkActive = 0, talkTimer = 0,
+      falling = false, idleTimer = 0, swapping = false, endedHandler = null;
 
   function clearEnded(){
-    if (endedHandler) { v.removeEventListener('ended', endedHandler); endedHandler = null; }
+    if (endedHandler) { front.removeEventListener('ended', endedHandler); endedHandler = null; }
   }
-  function tryPlay(n){
+  function tryPlay(el, n){
     n = n || 0;
-    var p = v.play();
-    if (p && p.catch) {
-      p.catch(function(){
-        /* أحيانًا المتصفح بيرفض أول طلب وهو لسه بيفك الترميز أو بيعمل seek */
-        if (n < 3) setTimeout(function(){ tryPlay(n + 1); }, 120);
-      });
-    }
+    var p = el.play();
+    if (p && p.catch) p.catch(function(){ if (n < 3) setTimeout(function(){ tryPlay(el, n + 1); }, 120); });
   }
-  function start(src, loop, fromZero){
+  function seek0(el){
+    try { el.pause(); } catch(e){}
+    try { el.currentTime = 0; } catch(e){}
+    if (el.currentTime > 0.05) { try { el.currentTime = 0; } catch(e){} }
+  }
+  /* بيحط المقطع على العنصر الخلفي وبيعمل تبديل ناعم */
+  function show(src, loop, fadeMs, force){
+    if (!src) return false;
+    if (!force && cur === src && !front.paused && !front.ended) { front.loop = !!loop; return true; }
+    swapping = true;
     cur = src;
-    v.loop = !!loop;
-    if (v.getAttribute('src') !== src) {
-      v.src = src;
-      fromZero = true;
-    }
-    if (fromZero) {
-      try { v.pause(); } catch(e){}
-      try { v.currentTime = 0; } catch(e){}
-      if (v.currentTime > 0.05) { try { v.currentTime = 0; } catch(e){} }
-    }
-    tryPlay();
-    v.style.opacity = '1';
-  }
-  function fadeOut(){
-    v.style.opacity = '0';
-    setTimeout(function(){ if (v.style.opacity === '0') { try { v.pause(); } catch(e){} } }, 260);
-  }
-  var idleTimer = 0;
-  function idleOnce(){
-    if (mode !== 'idle') return;
-    start(srcs.idle, false, true);
-    endedHandler = function(){
-      clearEnded();
-      if (mode !== 'idle') return;
-      fadeOut();
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(function(){ idleTimer = 0; idleOnce(); }, 1600);
-    };
-    v.addEventListener('ended', endedHandler);
+    clearEnded();
+    back.loop = !!loop;
+    if (back.getAttribute('src') !== src) back.src = src;
+    seek0(back);
+    tryPlay(back);
+    var ms = (fadeMs === 0) ? 0 : 320;
+    back.style.transition = 'opacity ' + ms + 'ms linear';
+    front.style.transition = 'opacity ' + ms + 'ms linear';
+    back.style.opacity = '1';
+    front.style.opacity = '0';
+    var oldFront = front;
+    front = back; back = oldFront;
+    setTimeout(function(){
+      try { back.pause(); } catch(e){}
+      swapping = false;
+    }, ms + 60);
+    return true;
   }
   function toIdle(){
     mode = 'idle';
     clearEnded();
     if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
-    if (srcs.idle) idleOnce();
-    else fadeOut();
+    if (!srcs.idle) {
+      front.style.opacity = '0';
+      setTimeout(function(){ if (mode === 'idle') try { front.pause(); } catch(e){} }, 340);
+      return;
+    }
+    show(srcs.idle, true, 0);
+    /* لو المقطع مش بيرجع لنفس الوضع، بنعمل تبديل ناعم قبل الآخر بشوية */
+    front.addEventListener('timeupdate', idleWatch);
+  }
+  function idleWatch(){
+    if (mode !== 'idle' || swapping) return;
+    var d = front.duration;
+    if (!d || !isFinite(d)) return;
+    if (d - front.currentTime < 0.36 && d - front.currentTime > 0.1) {
+      var el = front;
+      el.removeEventListener('timeupdate', idleWatch);
+      show(srcs.idle, true, 340, true);
+      front.addEventListener('timeupdate', idleWatch);
+    }
   }
   function talk(){
     if (mode === 'fall' || mode === 'drink' || mode === 'sleep') return;
     if (!srcs.talk.length) return;
-    var wasTalk = (mode === 'talk') && !v.paused && !v.ended;
+    var wasTalk = (mode === 'talk') && !front.paused && !front.ended;
     mode = 'talk';
     talkActive = Date.now() + 1200;
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
     if (!wasTalk) {
+      front.removeEventListener('timeupdate', idleWatch);
       talkIdx = (talkIdx + 1) % srcs.talk.length;
       clearEnded();
-      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
-      start(srcs.talk[talkIdx], false, true);
+      show(srcs.talk[talkIdx], false, 200);
       endedHandler = function(){
         clearEnded();
         if (mode !== 'talk') return;
-        if (Date.now() < talkActive) { start(srcs.talk[talkIdx], false, true); }
+        if (Date.now() < talkActive) { show(srcs.talk[talkIdx], false, 120); }
         else { toIdle(); }
       };
-      v.addEventListener('ended', endedHandler);
+      front.addEventListener('ended', endedHandler);
     }
     if (talkTimer) clearTimeout(talkTimer);
     talkTimer = setTimeout(function(){
       talkTimer = 0;
-      if (mode === 'talk' && (v.paused || v.ended)) toIdle();
+      if (mode === 'talk' && (front.paused || front.ended)) toIdle();
     }, 1400);
   }
   function once(name, after){
@@ -115,9 +131,10 @@
     if (!src) { if (after) after(); return false; }
     mode = name;
     clearEnded();
-    start(src, false, true);
+    front.removeEventListener('timeupdate', idleWatch);
+    show(src, false, 200);
     endedHandler = function(){ clearEnded(); if (after) after(); };
-    v.addEventListener('ended', endedHandler);
+    front.addEventListener('ended', endedHandler);
     return true;
   }
   function fall(){
@@ -137,13 +154,14 @@
       if (!srcs.sleep) { toIdle(); return; }
       mode = 'sleep';
       clearEnded();
-      start(srcs.sleep, true, true);
+      front.removeEventListener('timeupdate', idleWatch);
+      show(srcs.sleep, true, 320);
     },
     state: function(){ return mode; }
   };
 
-  /* بنجهّز المقطع من الأول عشان أول تاتش يشتغل على طول */
-  if (srcs.talk.length) { v.src = srcs.talk[0]; try { v.load(); } catch(e){} }
+  /* بنجهّز مقاطع الكلام من الأول عشان أول تاتش يشتغل على طول */
+  if (srcs.talk.length) { try { back.src = srcs.talk[0]; } catch(e){} }
   toIdle();
 
   /* دبل تاتش على الرجلين: تقع */
@@ -154,7 +172,7 @@
     var y = (e.clientY - r.top) / r.height;
     if (y < 0.72) return;
     var now = Date.now();
-    if (now - lastTap < 450) { lastTap = 0; fall(); }
+    if (now - lastTap < 700) { lastTap = 0; fall(); }
     else { lastTap = now; }
   }, true);
 
