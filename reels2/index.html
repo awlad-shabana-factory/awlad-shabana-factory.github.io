@@ -54,10 +54,11 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:syste
 <div id="prog"></div>
 <input id="pick" type="file" accept="video/*" multiple hidden>
 <div id="start"><label id="face" for="facepick"><span id="faceph">📷</span><img id="faceimg" alt=""></label><input id="facepick" type="file" accept="image/*" hidden><p id="facename">اختار صورة سيليا</p><div class="go">🔊</div><p>اضغط للبدء</p></div>
-<div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2><div id="ver">النسخة: v9-2026-11-30</div>
+<div id="sheet"><button id="x">✕</button><h2>مصادر الفيديوهات</h2><div id="ver">النسخة: v10-2026-11-30</div>
 <p>الحروف والأرقام والألوان: رسوم عملناها بأنفسنا (أصلية، من غير حقوق لحد).</p>
 <p>الحيوانات: فيديوهات من ويكيميديا كومنز بتراخيص حرة (CC0 / ملك عام / CC BY / CC BY-SA)، اتعدّلت (قصّ وتصغير وإضافة الاسم) وبنفس الترخيص. التفاصيل:</p>
 <div id="credits"></div></div>
+<script src="celia-crop-reels.js?v=3"></script>
 <script src="meta.js?v=3"></script>
 <script src="clips-1.js?v=3"></script>
 <script src="clips-2.js?v=3"></script>
@@ -189,10 +190,11 @@ setInterval(function(){var v=document.querySelector('#ver');if(v)v.setAttribute(
 
 (function(){var img=document.getElementById('faceimg'),ph=document.getElementById('faceph'),nm=document.getElementById('facename'),inp=document.getElementById('facepick'),face=document.getElementById('face');
 function db(cb){var q;try{q=indexedDB.open('reels-face',1)}catch(e){return cb(null)}q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}
-function show(b){if(!b)return;var u=URL.createObjectURL(b);img.onload=function(){img.style.display='block';ph.style.display='none';nm.textContent='سيليا'};img.src=u}
+function show(b){if(!b)return;var u=typeof b==='string'?b:URL.createObjectURL(b);img.onload=function(){img.style.display='block';ph.style.display='none';nm.textContent='سيليا'};img.src=u}
+function save(x){db(function(d){if(!d)return;try{d.transaction('f','readwrite').objectStore('f').put(x,'p')}catch(e){}})}
 db(function(d){if(!d)return;try{var r=d.transaction('f').objectStore('f').get('p');r.onsuccess=function(){show(r.result)}}catch(e){}});
 ['click'].forEach(function(ev){face.addEventListener(ev,function(e){e.stopPropagation()});inp.addEventListener(ev,function(e){e.stopPropagation()});nm.addEventListener(ev,function(e){e.stopPropagation();inp.click()})});
-inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var m=512,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){if(!b)return;show(b);db(function(d){if(!d)return;try{d.transaction('f','readwrite').objectStore('f').put(b,'p')}catch(e){}})},'image/jpeg',0.85)};im.onerror=function(){URL.revokeObjectURL(u)};im.src=u;inp.value=''};
+inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;celiaCrop(f,function(d){if(d){show(d);save(d)}});inp.value=''};
 })();
 var ch=document.getElementById('chips');
 var st=document.getElementById('start'),mb=document.getElementById('mute');
