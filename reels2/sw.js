@@ -1,4 +1,4 @@
-const V='reels2-v5';
+const V='reels2-v6';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);const l=await (await fetch('assets.json',{cache:'reload'})).json();
  for(const u of l){let ok=false;for(let t=0;t<3&&!ok;t++){try{await c.add(new Request(u,{cache:'reload'}));ok=true}catch(x){await sleep(1500)}}if(!ok)throw new Error('precache failed '+u)}
