@@ -290,6 +290,516 @@
     tapTimes = tapTimes.filter(function(t){ return Date.now() - t < 2500; });
     if (tapTimes.length >= 5) {
       tapTimes = [];
+      voice('praise', 'برافو عليكي!');
+      anim('jump', 600);
+      return;
+    }
+    voice('quack', 'كواك كواك');
+    anim('flap', 700);
+    particles('drop', 3);
+  }
+  function laugh(){
+    voice('laugh', 'ههههههه');
+    anim('jump', 600);
+  }
+  function ask(){
+    voice('ask', 'إيه يا حبيبتي؟');
+    anim('tilt', 700);
+  }
+  $('head').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); ask(); });
+  $('eyes').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); ask(); });
+  $('beak').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); ask(); });
+  $('belly').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); laugh(); });
+  $('body').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); quack(); });
+  $('wing').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); quack(); });
+
+  /* ---------- free play ---------- */
+  $('sun').addEventListener('pointerdown', function(){
+    touch();
+    voice('sunHappy', 'هههه، حلو أوي!');
+    var sun = $('sun');
+    sun.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(20deg) scale(1.15)' }, { transform: 'rotate(0) scale(1)' }], { duration: 500 });
+  });
+  $('lake').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); splash(); particles('bub', 4); });
+  $('grass').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); rustle(); });
+  $('duckling').addEventListener('pointerdown', function(e){
+    e.stopPropagation(); touch(); beep();
+    var d = $('duckling');
+    d.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18) rotate(8deg)' }, { transform: 'scale(1)' }], { duration: 420 });
+  });
+
+  /* ---------- water ---------- */
+  $('waterBtn').addEventListener('click', function(){
+    touch();
+    anim('drink', 900);
+    particles('drop', 5);
+    setTimeout(function(){ voice('water', 'آآه، ميّة حلوة!'); }, 350);
+  });
+
+  /* ---------- food ---------- */
+  var picker = $('foodPicker');
+  $('foodBtn').addEventListener('click', function(){
+    touch();
+    picker.classList.toggle('show');
+    $('foodBtn').classList.toggle('on', picker.classList.contains('show'));
+  });
+  picker.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-food]');
+    if (!b) return;
+    touch();
+    picker.classList.remove('show'); $('foodBtn').classList.remove('on');
+    anim('eat', 1400);
+    var food = b.getAttribute('data-food');
+    var r = duckWrap.getBoundingClientRect();
+    var el = document.createElement('div');
+    el.textContent = food === 'apple' ? '🍎' : '🍌';
+    el.style.cssText = 'position:absolute;font-size:30px;z-index:9;left:' + (r.left + r.width * 0.42) + 'px;top:' + (r.top + r.height * 0.3) + 'px';
+    $('bubbleLayer').appendChild(el);
+    el.animate([{ transform: 'translateY(0) scale(1)', opacity: 1 }, { transform: 'translateY(60px) scale(.4)', opacity: 0 }], { duration: 900 }).onfinish = function(){ el.remove(); };
+    setTimeout(function(){
+      if (food === 'apple') voice('apple', 'ممم، تفاحة حلوة أوي!');
+      else voice('banana', 'ممم، موزة، حلوة أوي!');
+      anim('jump', 600);
+    }, 700);
+  });
+
+  /* ---------- bath ---------- */
+  $('bathBtn').addEventListener('click', function(){
+    touch();
+    particles('bub', 14);
+    splash();
+    anim('jump', 600);
+    setTimeout(function(){ voice('bath', 'يلا نتحمّم! كواك كواك'); }, 400);
+    setTimeout(function(){ particles('bub', 8); }, 900);
+  });
+
+  /* ---------- dress up ---------- */
+  function applyDress(){
+    var d = dressList[dressIndex];
+    $('bow').setAttribute('opacity', d === 'bow' ? '1' : '0');
+    $('cap').setAttribute('opacity', d === 'cap' ? '1' : '0');
+    $('ring').setAttribute('opacity', d === 'ring' ? '1' : '0');
+    var col = d === 'pink' ? '#ffa8c5' : (d === 'blue' ? '#8fd6ff' : '#ffd43b');
+    var bellyCol = d === 'pink' ? '#ffd0e0' : (d === 'blue' ? '#c8ecff' : '#ffe98a');
+    $('body').setAttribute('fill', col);
+    $('head').setAttribute('fill', col);
+    $('belly').setAttribute('fill', bellyCol);
+    $('wing').setAttribute('fill', d === 'pink' ? '#ff8fb1' : (d === 'blue' ? '#6fc4f0' : '#f7c948'));
+  }
+  $('dressBtn').addEventListener('click', function(){
+    touch();
+    dressIndex = (dressIndex + 1) % dressList.length;
+    applyDress();
+    anim('tilt', 700);
+    voice('quack', 'كواك كواك');
+  });
+
+  /* ---------- bedtime ---------- */
+  function startLullaby(){
+    stopLullaby();
+    var notes = [523.25, 587.33, 659.25, 523.25, 587.33, 493.88, 523.25, 440];
+    var i = 0;
+    lullabyTimer = setInterval(function(){
+      if (!sleeping) return;
+      tone('sine', notes[i % notes.length], 0, 1.1, 0.07);
+      tone('sine', notes[i % notes.length] / 2, 0, 1.4, 0.04, 0.05);
+      i++;
+    }, 900);
+  }
+  function stopLullaby(){ if (lullabyTimer) { clearInterval(lullabyTimer); lullabyTimer = null; } }
+  function sleep(){
+    sleeping = true; body.classList.add('night');
+    $('eyes').setAttribute('opacity', '0'); $('eyesClosed').setAttribute('opacity', '1');
+    $('sleepBtn').classList.add('on');
+    voice('night', 'يلا يا حبيبتي، ننام شوية. تصبحي على خير يا روحي');
+    startLullaby();
+  }
+  function wake(){
+    sleeping = false; body.classList.remove('night');
+    $('eyes').setAttribute('opacity', '1'); $('eyesClosed').setAttribute('opacity', '0');
+    $('sleepBtn').classList.remove('on');
+    stopLullaby();
+    voice('quack', 'كواك كواك');
+    anim('jump', 600);
+  }
+  $('sleepBtn').addEventListener('click', function(){ touch(); if (sleeping) wake(); else sleep(); });
+  $('night').addEventListener('pointerdown', function(){ touch(); if (sleeping) wake(); });
+
+  /* ---------- mimic / record ---------- */
+  var recording = false, mediaRecorder = null, chunks = [], streamRef = null, recTimer = null;
+  var mimicWords = [
+    { key: 'mama', text: 'ماما' },
+    { key: 'baba', text: 'بابا' },
+    { key: 'bye', text: 'باي باي' },
+    { key: 'micPrompt', text: 'عايزة أسمع صوتك! قولي حاجة' }
+  ];
+  var mimicIndex = 0;
+
+  function stopStream(){
+    if (streamRef) { try { streamRef.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} streamRef = null; }
+  }
+  function startMimic(){
+    if (recording) { finishRecording(); return; }
+    touch();
+    var word = mimicWords[mimicIndex % mimicWords.length];
+    mimicIndex++;
+    $('micBtn').classList.remove('rec');
+    voice(word.key, word.text, function(){ beginRecording(); });
+    setTimeout(function(){ if (!recording) beginRecording(); }, 1800);
+  }
+  function beginRecording(){
+    if (recording) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { voice('laugh', 'ههههههه'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      streamRef = stream;
+      recording = true;
+      chunks = [];
+      $('micBtn').classList.add('rec');
+      $('listen').classList.add('show');
+      var mime = '';
+      var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', ''];
+      for (var i = 0; i < cands.length; i++) {
+        try { if (!cands[i] || MediaRecorder.isTypeSupported(cands[i])) { mime = cands[i]; break; } } catch(e){}
+      }
+      try {
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch(e){ mediaRecorder = null; }
+      if (!mediaRecorder) { stopStream(); recording = false; $('listen').classList.remove('show'); voice('laugh', 'ههههههه'); return; }
+      mediaRecorder.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
+      mediaRecorder.onstop = function(){
+        var blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        playBack(blob);
+        stopStream();
+        recording = false;
+        $('micBtn').classList.remove('rec');
+        $('listen').classList.remove('show');
+      };
+      mediaRecorder.start();
+      recTimer = setTimeout(finishRecording, 4500);
+    }).catch(function(){
+      voice('laugh', 'ههههههه');
+    });
+  }
+  function finishRecording(){
+    if (recTimer) { clearTimeout(recTimer); recTimer = null; }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch(e){} }
+  }
+  function playBack(blob){
+    var c = ac();
+    if (!c || !blob || !blob.size) { voice('laugh', 'ههههههه'); return; }
+    var fr = new FileReader();
+    fr.onload = function(){
+      c.decodeAudioData(fr.result).then(function(buf){
+        var src = c.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = 1.5;
+        var g = c.createGain(); g.gain.value = 1.0;
+        src.connect(g); g.connect(c.destination);
+        src.start();
+        src.onended = function(){
+          setTimeout(function(){ voice('praise', 'برافو عليكي!'); }, 250);
+          setTimeout(function(){ voice('laugh', 'ههههههه'); }, 1600);
+        };
+      }).catch(function(){ voice('laugh', 'ههههههه'); });
+    };
+    fr.readAsArrayBuffer(blob);
+  }
+  $('micBtn').addEventListener('click', startMimic);
+
+  /* ---------- idle call ---------- */
+  setInterval(function(){
+    if (sleeping || recording) return;
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>بطّتي حبيبتي 🦆</title>
+<meta name="theme-color" content="#8ed1ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="بطّتي حبيبتي">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; }
+  body { font-family:'Segoe UI',Tahoma,Arial,sans-serif; background:#8ed1ff; user-select:none; }
+  #world { position:fixed; inset:0; overflow:hidden; background:linear-gradient(180deg,#8ed1ff 0%,#bde6ff 45%,#e8f7ff 62%,#d9f2c4 62%,#c4e8a8 100%); transition:filter .8s; }
+  body.night #world { filter:brightness(.45) saturate(.75) hue-rotate(-12deg); }
+  /* sky */
+  .cloud { position:absolute; opacity:.9; animation:drift linear infinite; }
+  @keyframes drift { from { transform:translateX(0); } to { transform:translateX(-140vw); } }
+  #sun { position:absolute; top:18px; left:18px; width:92px; height:92px; cursor:pointer; animation:spin 26s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  /* lake */
+  #lake { position:absolute; left:-6%; bottom:-4%; width:112%; height:26%; background:radial-gradient(ellipse at 50% 0%,#8fdcff,#4fb8e8 70%); border-radius:50% 50% 0 0 / 34% 34% 0 0; box-shadow:inset 0 10px 30px rgba(255,255,255,.45); cursor:pointer; }
+  #lake::after { content:''; position:absolute; inset:14% 8% auto 8%; height:26%; background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(255,255,255,.45),transparent 60%); }
+  /* grass */
+  #grass { position:absolute; left:0; right:0; bottom:0; height:9%; background:linear-gradient(180deg,#b6e388,#8fd45f); cursor:pointer; }
+  .tuft { position:absolute; bottom:60%; width:26px; height:30px; }
+  /* duck */
+  #duckWrap { position:absolute; left:50%; bottom:24%; width:min(66vw,300px); transform:translateX(-50%); animation:bob 2.6s ease-in-out infinite alternate; z-index:6; }
+  @keyframes bob { from { transform:translateX(-50%) translateY(0); } to { transform:translateX(-50%) translateY(-10px); } }
+  #duckSvg { width:100%; height:auto; display:block; overflow:visible; cursor:pointer; }
+  #headGrp { transform-origin:110px 142px; }
+  #wing { transform-origin:74px 160px; }
+  .flap #wing { animation:flap .34s ease-in-out 2; }
+  @keyframes flap { 50% { transform:rotate(-22deg); } }
+  .tilt #headGrp { animation:tilt .6s ease-in-out; }
+  @keyframes tilt { 30% { transform:rotate(-13deg); } 65% { transform:rotate(9deg); } }
+  .drink #duckWrap { animation:drink .9s ease-in-out; }
+  @keyframes drink { 40% { transform:translateX(-50%) rotate(-9deg) translateY(6px); } }
+  .eat #headGrp { animation:eat .34s ease-in-out 4; }
+  @keyframes eat { 50% { transform:rotate(6deg) translateY(3px); } }
+  .jump #duckWrap { animation:jump .55s ease-out; }
+  @keyframes jump { 40% { transform:translateX(-50%) translateY(-38px) scale(1.04); } }
+  .blink #eyes { animation:blink 2.6s ease-in-out infinite; transform-origin:110px 84px; }
+  @keyframes blink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
+  /* duckling */
+  #duckling { position:absolute; left:12%; bottom:17%; width:88px; z-index:5; cursor:pointer; animation:bob2 2s ease-in-out infinite alternate; }
+  @keyframes bob2 { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-6px) rotate(3deg); } }
+  /* items */
+  #items { position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:min(3vw,14px); z-index:20; padding:0 8px; }
+  .item { width:min(15vw,66px); height:min(15vw,66px); border-radius:50%; border:none; background:#fff; box-shadow:0 5px 0 rgba(0,0,0,.13), 0 8px 16px rgba(0,0,0,.12); font-size:min(7.5vw,32px); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .08s; }
+  .item:active { transform:scale(.9); }
+  .item.on { background:#ffe066; box-shadow:0 0 0 4px #ffd43b, 0 5px 0 rgba(0,0,0,.13); }
+  #micBtn.rec { background:#ff6b6b; animation:pulse .8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.12); box-shadow:0 0 0 10px rgba(255,107,107,.25); } }
+  /* food picker */
+  #foodPicker { position:absolute; left:50%; bottom:calc(10px + min(15vw,66px) + 16px); transform:translateX(-50%) translateY(10px); background:#fff; border-radius:26px; padding:10px 14px; display:none; gap:14px; box-shadow:0 10px 24px rgba(0,0,0,.18); z-index:30; }
+  #foodPicker.show { display:flex; }
+  #foodPicker button { width:64px; height:64px; border-radius:50%; border:3px solid #ffe3ef; background:#fff; font-size:32px; cursor:pointer; }
+  /* overlays */
+  #night { position:absolute; inset:0; background:radial-gradient(circle at 50% 30%,#1b2a4a,#0b1226); opacity:0; pointer-events:none; transition:opacity .9s; z-index:10; }
+  body.night #night { opacity:.55; pointer-events:auto; }
+  #zzz { position:absolute; right:26%; bottom:56%; font-size:30px; color:#fff; opacity:0; z-index:12; font-weight:bold; }
+  body.night #zzz { opacity:.9; animation:zzz 3s ease-in-out infinite; }
+  @keyframes zzz { 50% { transform:translateY(-16px); opacity:.5; } }
+  #bubbleLayer { position:absolute; inset:0; pointer-events:none; z-index:8; }
+  .bub { position:absolute; border-radius:50%; background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05)); border:2px solid rgba(255,255,255,.8); }
+  .drop { position:absolute; width:10px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#7fd4ff; z-index:9; }
+  #listen { position:absolute; left:50%; bottom:calc(10px + min(15vw,66px) + 18px); transform:translateX(-50%); background:rgba(255,255,255,.92); border-radius:20px; padding:8px 16px; font-size:15px; font-weight:bold; color:#c92a2a; display:none; z-index:30; }
+  #listen.show { display:block; }
+  /* home: long press only */
+  #home { position:absolute; top:12px; right:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.85); border:3px solid #fff; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
+  #home svg { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); transform:rotate(-90deg); }
+  #home circle.ring { fill:none; stroke:#40c057; stroke-width:4; stroke-dasharray:132; stroke-dashoffset:132; transition:stroke-dashoffset .1s linear; }
+</style>
+</head>
+<body>
+<div id="world">
+  <svg id="sun" viewBox="0 0 100 100">
+    <g stroke="#ffd43b" stroke-width="6" stroke-linecap="round">
+      <line x1="50" y1="4" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="96"/>
+      <line x1="4" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="96" y2="50"/>
+      <line x1="17" y1="17" x2="26" y2="26"/><line x1="74" y1="74" x2="83" y2="83"/>
+      <line x1="83" y1="17" x2="74" y2="26"/><line x1="26" y1="74" x2="17" y2="83"/>
+    </g>
+    <circle cx="50" cy="50" r="26" fill="#ffd43b"/>
+    <circle cx="42" cy="46" r="3.2" fill="#7a5b00"/><circle cx="58" cy="46" r="3.2" fill="#7a5b00"/>
+    <path d="M40 58 q10 8 20 0" stroke="#7a5b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+  <svg class="cloud" style="top:8%;left:60%;width:130px;animation-duration:70s" viewBox="0 0 120 60"><g fill="#fff" opacity=".95"><ellipse cx="40" cy="38" rx="30" ry="18"/><ellipse cx="66" cy="30" rx="24" ry="20"/><ellipse cx="88" cy="40" rx="20" ry="14"/></g></svg>
+  <svg class="cloud" style="top:22%;left:20%;width:100px;animation-duration:95s;animation-delay:-20s" viewBox="0 0 120 60"><g fill="#fff" opacity=".85"><ellipse cx="40" cy="38" rx="28" ry="16"/><ellipse cx="70" cy="32" rx="22" ry="18"/></g></svg>
+
+  <div id="lake"></div>
+  <div id="grass">
+    <svg class="tuft" style="left:8%" viewBox="0 0 26 30"><path d="M13 30 C6 20 6 12 13 4 C20 12 20 20 13 30" fill="#6fbf3f"/></svg>
+    <svg class="tuft" style="left:80%" viewBox="0 0 26 30"><path d="M13 30 C6 20 6 12 13 4 C20 12 20 20 13 30" fill="#6fbf3f"/></svg>
+    <svg class="tuft" style="left:62%" viewBox="0 0 26 30"><path d="M13 30 C6 20 6 12 13 4 C20 12 20 20 13 30" fill="#7ccb4b"/></svg>
+  </div>
+
+  <div id="duckling">
+    <svg viewBox="0 0 100 100">
+      <ellipse cx="50" cy="70" rx="30" ry="24" fill="#ffe066"/>
+      <circle cx="50" cy="40" r="24" fill="#ffe066"/>
+      <path d="M50 44 q14 3 14 8 q0 6 -14 8 q-14 -2 -14 -8 q0 -5 14 -8" fill="#f59f00"/>
+      <circle cx="41" cy="35" r="4" fill="#3b2f2f"/><circle cx="59" cy="35" r="4" fill="#3b2f2f"/>
+      <circle cx="42.5" cy="33.5" r="1.6" fill="#fff"/><circle cx="60.5" cy="33.5" r="1.6" fill="#fff"/>
+      <path d="M30 86 q10 6 20 0" stroke="#f59f00" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M50 86 q10 6 20 0" stroke="#f59f00" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div id="duckWrap">
+    <svg id="duckSvg" viewBox="0 0 220 240">
+      <ellipse cx="110" cy="228" rx="62" ry="10" fill="rgba(0,0,0,.10)"/>
+      <g id="feet">
+        <path d="M84 212 q12 -8 24 0 q-4 12 -24 0" fill="#f59f00"/>
+        <path d="M112 212 q12 -8 24 0 q-4 12 -24 0" fill="#f59f00"/>
+      </g>
+      <ellipse id="ring" cx="110" cy="196" rx="74" ry="24" fill="none" stroke="#ff8fab" stroke-width="17" opacity="0"/>
+      <ellipse id="body" cx="110" cy="162" rx="62" ry="56" fill="#ffd43b"/>
+      <ellipse id="belly" cx="110" cy="176" rx="42" ry="38" fill="#ffe98a"/>
+      <path id="wing" d="M64 148 q-18 20 4 32 q20 8 24 -14 q-6 -16 -28 -18" fill="#f7c948"/>
+      <g id="headGrp">
+        <circle id="head" cx="110" cy="92" r="52" fill="#ffd43b"/>
+        <ellipse cx="80" cy="108" rx="12" ry="8" fill="#ffb3c1" opacity=".85"/>
+        <ellipse cx="140" cy="108" rx="12" ry="8" fill="#ffb3c1" opacity=".85"/>
+        <g id="eyes">
+          <ellipse cx="94" cy="84" rx="8.5" ry="10.5" fill="#3b2f2f"/>
+          <ellipse cx="126" cy="84" rx="8.5" ry="10.5" fill="#3b2f2f"/>
+          <circle cx="97" cy="80" r="3" fill="#fff"/><circle cx="129" cy="80" r="3" fill="#fff"/>
+        </g>
+        <g id="eyesClosed" opacity="0">
+          <path d="M86 84 q8 8 16 0" stroke="#3b2f2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M118 84 q8 8 16 0" stroke="#3b2f2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <g id="beak">
+          <path d="M110 96 q24 2 24 11 q0 11 -24 13 q-24 -2 -24 -13 q0 -9 24 -11" fill="#f59f00"/>
+          <path d="M92 108 q18 5 36 0" stroke="#d97f00" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <g id="bow" opacity="0">
+          <path d="M138 44 l22 -12 l-2 22 z" fill="#f06595"/>
+          <path d="M138 44 l-22 -12 l2 22 z" fill="#f06595"/>
+          <circle cx="138" cy="44" r="7" fill="#e64980"/>
+        </g>
+        <g id="cap" opacity="0">
+          <path d="M62 58 q48 -42 96 0 q-48 -14 -96 0" fill="#4c6ef5"/>
+          <rect x="54" y="54" width="112" height="10" rx="5" fill="#3b5bdb"/>
+          <circle cx="110" cy="24" r="7" fill="#ffd43b"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div id="bubbleLayer"></div>
+  <div id="zzz">💤</div>
+  <div id="night"></div>
+
+  <div id="listen">🎤 بطّتك بتسمعك…</div>
+
+  <div id="items">
+    <button class="item" id="waterBtn" title="مية">🥤</button>
+    <button class="item" id="foodBtn" title="أكل">🍎</button>
+    <button class="item" id="bathBtn" title="حمام">🛁</button>
+    <button class="item" id="micBtn" title="كلام">🎤</button>
+    <button class="item" id="dressBtn" title="شكل جديد">🎀</button>
+    <button class="item" id="sleepBtn" title="نوم">⭐</button>
+  </div>
+
+  <div id="foodPicker">
+    <button data-food="apple">🍎</button>
+    <button data-food="banana">🍌</button>
+  </div>
+
+  <div id="home">
+    <span>🏠</span>
+    <svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="21"/></svg>
+  </div>
+</div>
+<script src="duck-voice.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var body = document.body;
+
+  /* ---------- audio ---------- */
+  var AC = null;
+  function ac(){
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+    if (AC.state === 'suspended') { try { AC.resume(); } catch(e){} }
+    return AC;
+  }
+  var V = window.DUCKVOICE || {};
+  var cacheA = {};
+  var busyUntil = 0;
+  function tts(t){
+    try {
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ar-EG'; u.rate = 0.9; u.pitch = 1.35;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  function voice(key, fallbackText, cb){
+    var src = V[key];
+    if (src) {
+      try {
+        var a = cacheA[key];
+        if (!a) { a = new Audio(src); a.preload = 'auto'; cacheA[key] = a; }
+        a.onended = function(){ a.onended = null; if (cb) cb(); };
+        a.currentTime = 0;
+        var p = a.play();
+        if (p && p.catch) p.catch(function(){ if (fallbackText) tts(fallbackText); if (cb) setTimeout(cb, 1200); });
+        return;
+      } catch(e){}
+    }
+    if (fallbackText) tts(fallbackText);
+    if (cb) setTimeout(cb, 1200);
+  }
+  function tone(type, f0, f1, dur, vol, when, vibrato){
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + (when || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    if (vibrato) { var l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vibrato; lg.gain.value = f0 * 0.05; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(dur, vol, freq, q, when){
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + (when || 0);
+    var n = Math.floor(c.sampleRate * dur);
+    var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) { var k = 1 - i / n; d[i] = (Math.random() * 2 - 1) * k; }
+    var s = c.createBufferSource(); s.buffer = buf;
+    var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1;
+    var g = c.createGain(); g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  }
+  function splash(){ noise(0.35, 0.28, 1400, 0.7); tone('sine', 900, 300, 0.18, 0.12, 0.02); tone('sine', 700, 250, 0.16, 0.1, 0.12); }
+  function rustle(){ noise(0.28, 0.18, 2600, 0.6); noise(0.2, 0.12, 3400, 0.8, 0.12); }
+  function beep(){ tone('square', 880, 880, 0.1, 0.16); tone('square', 1180, 1180, 0.1, 0.16, 0.13); }
+
+  /* ---------- animation helpers ---------- */
+  var duckWrap = $('duckWrap'), duckSvg = $('duckSvg');
+  function anim(cls, ms){
+    duckWrap.classList.remove(cls); void duckWrap.offsetWidth; duckWrap.classList.add(cls);
+    setTimeout(function(){ duckWrap.classList.remove(cls); }, ms || 700);
+  }
+  function particles(kind, count){
+    var layer = $('bubbleLayer');
+    var r = duckWrap.getBoundingClientRect();
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = kind === 'bub' ? 'bub' : 'drop';
+      var size = kind === 'bub' ? 14 + Math.random() * 26 : 8 + Math.random() * 6;
+      el.style.width = size + 'px'; el.style.height = size + 'px';
+      el.style.left = (r.left + r.width * (0.2 + Math.random() * 0.6)) + 'px';
+      el.style.top = (r.top + r.height * (0.15 + Math.random() * 0.4)) + 'px';
+      layer.appendChild(el);
+      var dx = (Math.random() - 0.5) * 90, dy = kind === 'bub' ? -(60 + Math.random() * 120) : (60 + Math.random() * 90);
+      var an = el.animate(
+        [{ transform: 'translate(0,0) scale(.6)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.1)', opacity: 0 }],
+        { duration: 900 + Math.random() * 700, easing: 'ease-out' }
+      );
+      an.onfinish = (function(node){ return function(){ node.remove(); }; })(el);
+    }
+  }
+
+  /* ---------- state ---------- */
+  var lastTouch = Date.now();
+  var sleeping = false;
+  var dressIndex = 0;
+  var dressList = ['none', 'bow', 'cap', 'ring', 'pink', 'blue'];
+  var lullabyTimer = null;
+  var quackCount = 0;
+
+  function touch(){ lastTouch = Date.now(); }
+
+  /* ---------- duck taps ---------- */
+  var tapTimes = [];
+  function quack(){
+    quackCount++;
+    tapTimes.push(Date.now());
+    tapTimes = tapTimes.filter(function(t){ return Date.now() - t < 2500; });
+    if (tapTimes.length >= 5) {
+      tapTimes = [];
       voice('love', 'أنا بحبك');
       anim('jump', 600);
       return;
@@ -314,7 +824,12 @@
   $('wing').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); quack(); });
 
   /* ---------- free play ---------- */
-  $('sun').addEventListener('pointerdown', function(){ touch(); laugh(); });
+  $('sun').addEventListener('pointerdown', function(){
+    touch();
+    voice('laugh', 'ههههههه');
+    var sun = $('sun');
+    sun.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(20deg) scale(1.15)' }, { transform: 'rotate(0) scale(1)' }], { duration: 500 });
+  });
   $('lake').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); splash(); particles('bub', 4); });
   $('grass').addEventListener('pointerdown', function(e){ e.stopPropagation(); touch(); rustle(); });
   $('duckling').addEventListener('pointerdown', function(e){
@@ -328,7 +843,7 @@
     touch();
     anim('drink', 900);
     particles('drop', 5);
-    setTimeout(function(){ voice('water', 'آآه، ميّة حلوة'); }, 350);
+    setTimeout(function(){ voice('water', 'آآه، ميّة حلوة!'); }, 350);
   });
 
   /* ---------- food ---------- */
@@ -360,7 +875,7 @@
     particles('bub', 14);
     splash();
     anim('jump', 600);
-    setTimeout(function(){ voice('bath', 'بلّي بلّي، حمام!'); }, 400);
+    setTimeout(function(){ voice('bath', 'يلا نتحمّم! كواك كواك'); }, 400);
     setTimeout(function(){ particles('bub', 8); }, 900);
   });
 
@@ -488,8 +1003,8 @@
         src.connect(g); g.connect(c.destination);
         src.start();
         src.onended = function(){
-          setTimeout(function(){ voice('laugh', 'ههههههه'); }, 250);
-          setTimeout(function(){ voice('praise', 'برافو يا بتوتة!'); }, 1400);
+          setTimeout(function(){ voice('praise', 'برافو يا بتوتة!'); }, 250);
+          setTimeout(function(){ voice('laugh', 'ههههههه'); }, 1600);
         };
       }).catch(function(){ voice('laugh', 'ههههههه'); });
     };
