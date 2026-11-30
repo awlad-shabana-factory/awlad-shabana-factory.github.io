@@ -5,6 +5,7 @@
   if (!C) return;
   var scene = document.getElementById('scene');
   if (!scene) return;
+  if (document.getElementById('clip')) return;
 
   var v = document.createElement('video');
   v.id = 'clip';
