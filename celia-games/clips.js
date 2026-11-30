@@ -5,5 +5,6 @@ window.DUCKCLIPS = {
   idle: _clipjoin(window.DUCKCLIP_I_1, window.DUCKCLIP_I_2),
   talk: [_clipjoin(window.DUCKCLIP_B64_1, window.DUCKCLIP_B64_2)],
   fall: _clipjoin(window.DUCKCLIP_F_1, window.DUCKCLIP_F_2),
-  drink: _clipjoin(window.DUCKCLIP_D_1, window.DUCKCLIP_D_2)
+  drink: _clipjoin(window.DUCKCLIP_D_1, window.DUCKCLIP_D_2),
+  sleep: _clipjoin(window.DUCKCLIP_S_1, window.DUCKCLIP_S_2)
 };
