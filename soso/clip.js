@@ -27,7 +27,10 @@
     drink: toURL(C.drink),
     sleep: toURL(C.sleep),
     head: toURL(C.head),
-    foot: toURL(C.foot)
+    foot: toURL(C.foot),
+    wing: toURL(C.wing),
+    laugh: toURL(C.laugh),
+    shy: toURL(C.shy)
   };
 
   var LAYER = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
@@ -59,6 +62,9 @@
   var sleepV = mk(URLS.sleep, 'clipSleep');
   var headV = mk(URLS.head, 'clipHead');
   var footV = mk(URLS.foot, 'clipFoot');
+  var wingV = mk(URLS.wing, 'clipWing');
+  var bellyV = mk(URLS.laugh, 'clipBelly');
+  var shyV = mk(URLS.shy, 'clipShy');
 
   var mode = 'idle', falling = false;
 
@@ -136,6 +142,9 @@
     wave: function(){ playOnce(idleV, 'wave', toIdle); },
     head: function(){ return zonePlay(headV) || talk(); },
     foot: function(){ return zonePlay(footV) || talk(); },
+    wing: function(){ return zonePlay(wingV) || talk(); },
+    belly: function(){ return zonePlay(bellyV) || talk(); },
+    shy: function(){ return zonePlay(shyV) || talk(); },
     state: function(){ return mode; },
     warm: function(){ for (var i = 0; i < all.length; i++) { try { all[i].load(); } catch(e){} } }
   };
