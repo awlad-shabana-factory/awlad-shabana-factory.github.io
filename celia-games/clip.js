@@ -79,7 +79,6 @@
     v.addEventListener('ended', endedHandler);
   }
   function toIdle(){
-    if (mode === 'fall') return;
     mode = 'idle';
     clearEnded();
     if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
