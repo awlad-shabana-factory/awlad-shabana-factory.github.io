@@ -7,5 +7,7 @@ window.DUCKCLIPS = {
   talk: [_clipjoin(window.DUCKCLIP_B64_1, window.DUCKCLIP_B64_2)],
   fall: _clipjoin(window.DUCKCLIP_F_1, window.DUCKCLIP_F_2),
   drink: _clipjoin(window.DUCKCLIP_D_1, window.DUCKCLIP_D_2),
-  sleep: _clipjoin(window.DUCKCLIP_S_1, window.DUCKCLIP_S_2)
+  sleep: _clipjoin(window.DUCKCLIP_S_1, window.DUCKCLIP_S_2),
+  head: _clipjoin(window.DUCKCLIP_H_1, window.DUCKCLIP_H_2),
+  foot: _clipjoin(window.DUCKCLIP_O_1, window.DUCKCLIP_O_2)
 };
