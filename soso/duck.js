@@ -428,18 +428,16 @@
   $('micBadge').addEventListener('click', function(){
     touch();
     if (listening) { stopListening(); }
-    else { startListening().then(function(ok){ if (!ok) showPerm(true); }); }
+    else { showPerm(true); }
   });
-  var askedOnce = false;
-  function askPermLater(){ if (askedOnce) return; askedOnce = true; setTimeout(function(){ if (!listening) showPerm(true); }, 900); }
+  /* إذن الميكروفون بيطلب بس لما تدوس على زرار الميكروفون */
   if (navigator.permissions && navigator.permissions.query) {
     try {
       navigator.permissions.query({ name: 'microphone' }).then(function(p){
-        if (p.state === 'granted') { startListening().then(function(ok){ if (ok) showPerm(false); }); }
-        else { askPermLater(); }
-      }).catch(function(){ askPermLater(); });
-    } catch(e){ askPermLater(); }
-  } else { askPermLater(); }
+        if (p.state === 'granted') { startListening(); }
+      }).catch(function(){});
+    } catch(e){}
+  }
 
   /* ---------- حركة الوش: الكلام والرمش ---------- */
   var mouthEl = $('mouth');
