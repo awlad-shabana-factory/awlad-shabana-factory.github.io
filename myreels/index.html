@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ريلزي</title><meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD6ElEQVR4nO3by1EbQRSF4cZFCGJHACThPYk4KhJhTxLkQBJetOUSJY40j/uY7vt/AcBUz68zAxQPp9NzA37yK/sCcFzEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKA9Jh9Ad98vbxmX0K+p8/37Ev45yH9XxMI4obcUDLjIIuFshJJiIMmNguuJPqFlDL2CD69uOUgC0MxExK0HJRhK+Y8I+KgDA8Bp+oeB2X48T5b3zgow5vrCTvGQRkx/M7ZKw7KiOR02i5xUEY8jzO3j4MyspifPH+yh2QcB7ORy/b8LeOgjCMwvAs8ViARBySzOHimHIfVvWA5INnEwWwcjckdYTkgEQck4oBkEAcvHMe0/76wHJCIAxJxQCIOSMQBiTggzRvHx1v2FQxv3jgafew1dRyttY83Etls9jg6+tikRhyNCdmiTBwdfaxRLI7GhKxQL46OPhaoGkdjQu4rHEdHH1r5OBoTIhHHGX1cIY4LTMh3xHGFPs6I4ydMSGuNOG4p3wdx3FR7Qohjgap9EMcyJSeEONYo1gdxrFRpQohjkxp9EMdWBSaEOPaZug/i2G3eCSEOIzP2QRx2ppsQ4rA2UR/E4WCWCSEON+P3QRyeBp8Q4vA3bB/EEWLMCSGOQKP1QRyxhpoQ4sgwSB/EkWSECXnMvoCqfv/JvoL7WI4MI5TRWI5og2TRsRyBhiqjsRxBRsuiYzn8jVlGYzl8DZtFx3K4GbyMxnK4GD+LjuWwNksZjeWwNFEWHcthZLoyGsthYMYsOpZjn3nLaCzHdlNn0bEcmxQoo7Ecq9XIomM51qhURmM5liqWRcdyLFCyjMZy3FE1i47l0GqX0ViOn5XPomM5rlDGGctxgSy+YznOKOMKy0EWUvnloAyt8HKQxT1Vl4MyFqi3HGSxWLHloIw1yiwHWaxXYzkoY5PZl4Msdph6OShjn3njoIzd5o0DuxEHJOKARByQiAMScUAyiOPp833/F4G5/feF5YBEHJCIA5JNHLx2HI3JHWE5IJnFwXgch9W9YDkgEQckyzh4shyB4V0wXg76yGV7/jxWINnHwXhkMT95l+Wgj3geZ+71WKGPSE6n7fjOQR8x/M7Z94WUPry5nrD7Tyv04cf7bCN+lKUPDwGnGvR7DvqwFXOeD6fTc8C3+e/r5TXy280n8mMW/RtSJmSP4NOLXo5LrMhCWZ+ozDg6Erkhd2jz47hEKC07iEvHigOHwp/sIREHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQ/gKxe9XJXnga1gAAAABJRU5ErkJggg==">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none}
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.it{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
+.it video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.pp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;opacity:0;pointer-events:none;transition:opacity .25s;text-shadow:0 2px 12px #0008}
+.pp.on{opacity:.9}
+.bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff3}.bar i{display:block;height:100%;width:0;background:#fff}
+.del{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:16px;width:48px;height:48px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:22px}
+.nm{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));right:16px;left:76px;font-size:14px;opacity:.85;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;z-index:5;pointer-events:none}
+#top button{pointer-events:auto;border:0;border-radius:24px;background:#0008;color:#fff;font-size:17px;padding:10px 16px;min-height:44px}
+#mute{width:48px;padding:0!important;font-size:22px!important}
+#empty{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px;background:#000;z-index:3}
+#empty h1{font-size:30px;margin:0}#empty p{margin:0;opacity:.7;font-size:16px;line-height:1.7}
+#empty button{border:0;border-radius:30px;background:#ff3c64;color:#fff;font-size:20px;padding:16px 34px;font-weight:700}
+#toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#000c;border-radius:20px;padding:10px 18px;font-size:15px;z-index:9;display:none;max-width:90%;text-align:center}
+#st{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;opacity:.5;z-index:4;pointer-events:none}
+</style></head><body>
+<div id="top"><button id="add">➕ إضافة فيديوهات</button><button id="mute" aria-label="الصوت">🔊</button></div>
+<div id="feed"></div>
+<div id="empty"><h1>🎬 ريلزي</h1><p>فيديوهاتك أنت، من غير إعلانات.<br>الفيديوهات بتتخزن على موبايلك بس<br>وما بتترفعش على أي حتة.</p><button id="add2">➕ ضيف فيديوهاتك</button><p id="est" style="font-size:13px"></p></div>
+<input id="pick" type="file" accept="video/*" multiple hidden>
+<div id="toast"></div><div id="st"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},feed=$('feed'),empty=$('empty'),toast=$('toast'),pick=$('pick'),mbtn=$('mute');
+var db,items=[],urls={},unlocked=false,muted=localStorage.getItem('mr-muted')==='1',cur=null,tt;
+function say(t,ms){toast.textContent=t;toast.style.display='block';clearTimeout(tt);tt=setTimeout(function(){toast.style.display='none'},ms||2600)}
+function open(cb){var q;try{q=indexedDB.open('myreels',1)}catch(e){return cb(null)}q.onupgradeneeded=function(){q.result.createObjectStore('v',{keyPath:'id'})};q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}
+function all(cb){var r=db.transaction('v').objectStore('v').getAll();r.onsuccess=function(){cb(r.result||[])};r.onerror=function(){cb([])}}
+function put(o,cb){var t=db.transaction('v','readwrite');t.objectStore('v').put(o);t.oncomplete=function(){cb(true)};t.onerror=t.onabort=function(){cb(false)}}
+function del(id,cb){var t=db.transaction('v','readwrite');t.objectStore('v').delete(id);t.oncomplete=cb}
+function applyMute(){mbtn.textContent=muted?'🔇':'🔊';document.querySelectorAll('video').forEach(function(v){v.muted=muted})}
+function play(v){if(!v)return;v.muted=muted;var p=v.play();if(p&&p.catch)p.catch(function(){if(!muted){v.muted=true;v.play().catch(function(){});say('اضغط على الشاشة عشان الصوت يشتغل')}})}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target.querySelector('video');if(e.isIntersecting&&e.intersectionRatio>.6){cur=v;if(!v.src)v.src=urls[e.target.dataset.id];play(v)}else{v.pause();if(e.intersectionRatio===0)try{v.currentTime=0}catch(x){}}})},{root:feed,threshold:[0,.6]});
+function mk(o){
+ var d=document.createElement('div');d.className='it';d.dataset.id=o.id;
+ urls[o.id]=URL.createObjectURL(o.blob);
+ var v=document.createElement('video');v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='metadata';v.muted=muted;
+ var pp=document.createElement('div');pp.className='pp';
+ var bar=document.createElement('div');bar.className='bar';var bi=document.createElement('i');bar.appendChild(bi);
+ var b=document.createElement('button');b.className='del';b.textContent='🗑';b.setAttribute('aria-label','حذف');
+ var n=document.createElement('div');n.className='nm';n.textContent=(o.name||'').replace(/\.[^.]+$/,'');
+ d.appendChild(v);d.appendChild(pp);d.appendChild(n);d.appendChild(b);d.appendChild(bar);
+ v.addEventListener('timeupdate',function(){if(v.duration)bi.style.width=(v.currentTime/v.duration*100)+'%'});
+ d.addEventListener('click',function(e){if(e.target===b)return;unlock();if(v.paused){play(v);pp.textContent='▶️'}else{v.pause();pp.textContent='⏸️'}pp.classList.add('on');setTimeout(function(){pp.classList.remove('on')},600)});
+ b.addEventListener('click',function(e){e.stopPropagation();if(!confirm('تحذف الفيديو ده نهائي؟'))return;del(o.id,function(){URL.revokeObjectURL(urls[o.id]);delete urls[o.id];io.unobserve(d);d.remove();items=items.filter(function(x){return x.id!==o.id});if(!items.length)show();else{var f=feed.querySelector('.it');if(f)f.scrollIntoView()}say('اتحذف')})});
+ return d}
+function unlock(){if(unlocked)return;unlocked=true;if(!muted&&cur){cur.muted=false;play(cur)}}
+function show(){empty.style.display=items.length?'none':'flex';$('top').style.display=items.length?'flex':'none'}
+function render(){feed.innerHTML='';items.sort(function(a,b){return b.ts-a.ts});items.forEach(function(o){var d=mk(o);feed.appendChild(d);io.observe(d)});show();applyMute();$('st').textContent=items.length?items.length+' فيديو':''}
+function load(){all(function(a){items=a;render()})}
+function addFiles(fs){
+ fs=[].slice.call(fs).filter(function(f){return /^video\//.test(f.type)||!f.type||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name)});
+ if(!fs.length){say('اختار فيديوهات بس');return}
+ var base=Date.now(),n=fs.length,ok=0,fail=0;say('جاري الإضافة... '+n,6000);
+ (function next(i){
+  if(i>=n){say(ok?('اتضاف '+ok+' فيديو'+(fail?' وفشل '+fail:'')):'المساحة مش كفاية أو الموبايل رفض التخزين',4000);load();setTimeout(function(){feed.scrollTo(0,0)},150);return}
+  var f=fs[i];put({id:base+'-'+(n-i)+'-'+Math.random().toString(36).slice(2,6),ts:base+(n-i),name:f.name,type:f.type,size:f.size,blob:f},function(k){k?ok++:fail++;next(i+1)})})(0)}
+pick.onchange=function(){if(pick.files&&pick.files.length)addFiles(pick.files);pick.value=''};
+$('add').onclick=$('add2').onclick=function(e){e.stopPropagation();pick.click()};
+mbtn.onclick=function(e){e.stopPropagation();muted=!muted;localStorage.setItem('mr-muted',muted?'1':'0');unlocked=true;applyMute();if(cur)play(cur)};
+document.addEventListener('pointerdown',function(){unlock()},{once:true});
+document.addEventListener('visibilitychange',function(){if(document.hidden){document.querySelectorAll('video').forEach(function(v){v.pause()})}else if(cur)play(cur)});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){if(e&&e.quota)$('est').textContent='المساحة المتاحة تقريبًا: '+Math.round((e.quota-e.usage)/1048576/1024*10)/10+' جيجا'}).catch(function(){});
+open(function(d){db=d;if(!db){empty.style.display='flex';$('est').textContent='التخزين مش شغال في المتصفح ده';return}load()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script></body></html>
