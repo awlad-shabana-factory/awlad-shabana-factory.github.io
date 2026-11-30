@@ -12,5 +12,6 @@ window.DUCKCLIPS = {
   foot: _clipjoin(window.DUCKCLIP_O_1, window.DUCKCLIP_O_2),
   wing: _clipjoin(window.DUCKCLIP_W_1, window.DUCKCLIP_W_2),
   laugh: _clipjoin(window.DUCKCLIP_L_1, window.DUCKCLIP_L_2),
-  shy: _clipjoin(window.DUCKCLIP_Y_1, window.DUCKCLIP_Y_2)
+  shy: _clipjoin(window.DUCKCLIP_Y_1, window.DUCKCLIP_Y_2),
+  wake: _clipjoin(window.DUCKCLIP_K_1, window.DUCKCLIP_K_2)
 };
