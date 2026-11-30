@@ -155,7 +155,10 @@
       mode = 'sleep';
       clearEnded();
       front.removeEventListener('timeupdate', idleWatch);
-      show(srcs.sleep, true, 320);
+      show(srcs.sleep, false, 320);
+      /* بتفضل على آخر لقطة وهي نايمة، لحد ما تصحى */
+      endedHandler = function(){ clearEnded(); };
+      front.addEventListener('ended', endedHandler);
     },
     state: function(){ return mode; }
   };
