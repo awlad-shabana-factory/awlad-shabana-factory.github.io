@@ -81,8 +81,8 @@
 
   /* ---------- اختيار الأكل ---------- */
   #foodPicker { position:fixed; left:50%; bottom:calc(10px + min(15vw,66px) + 16px); transform:translateX(-50%) translateY(10px); background:#fff; border-radius:26px; padding:10px 14px; display:none; gap:14px; box-shadow:0 10px 24px rgba(0,0,0,.18); z-index:30; }
-  #foodPicker.show { display:flex; }
-  #foodPicker button { width:64px; height:64px; border-radius:50%; border:3px solid #ffe3ef; background:#fff; font-size:32px; cursor:pointer; }
+  #foodPicker.show { display:flex; flex-wrap:wrap; max-width:min(92vw,420px); justify-content:center; }
+  #foodPicker button { width:72px; height:72px; border-radius:50%; border:3px solid #ffe3ef; background:#fff; font-size:32px; cursor:pointer; }
 
   /* ---------- ميكروفون ---------- */
   #micBadge { position:fixed; top:12px; left:12px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.92); border:3px solid #adb5bd; font-size:20px; display:flex; align-items:center; justify-content:center; z-index:40; cursor:pointer; }
@@ -186,6 +186,10 @@
 <div id="foodPicker">
   <button data-food="apple">🍎</button>
   <button data-food="banana">🍌</button>
+  <button data-food="carrot">🥕</button>
+  <button data-food="bread">🍞</button>
+  <button data-food="corn">🌽</button>
+  <button data-food="melon">🍉</button>
 </div>
 
 <div id="perm">
@@ -229,13 +233,13 @@
 <script src="clips-k2.js?v=22"></script>
 <script src="clips22.js?v=22"></script>
 <script src="clip22.js?v=22"></script>
-<script src="duck-voice.js?v=31"></script>
-<script src="duck-voice-2a.js?v=31"></script>
-<script src="duck-voice-2b.js?v=31"></script>
-<script src="duck-voice-2c.js?v=31"></script>
-<script src="duck-sfx.js?v=31"></script>
-<script src="duck30.js?v=31"></script>
-<script src="games2.js?v=31"></script>
+<script src="duck-voice.js?v=32"></script>
+<script src="duck-voice-2a.js?v=32"></script>
+<script src="duck-voice-2b.js?v=32"></script>
+<script src="duck-voice-2c.js?v=32"></script>
+<script src="duck-sfx.js?v=32"></script>
+<script src="duck31.js?v=32"></script>
+<script src="games3.js?v=32"></script>
 <script>
 (function(){
   var b = document.getElementById('installBtn');
