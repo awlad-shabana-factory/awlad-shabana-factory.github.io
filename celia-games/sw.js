@@ -1,13 +1,9 @@
 /* ألعاب سيليا - service worker: يخزن كل حاجة عشان تشتغل من غير نت */
-const CACHE = 'celia-games-v5';
+const CACHE = 'celia-games-v6';
 const ASSETS = [
   './',
   './index.html',
   './animal-world.html',
-  './duck.html',
-  './duck.js',
-  './scene.js',
-  './duck-voice.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
