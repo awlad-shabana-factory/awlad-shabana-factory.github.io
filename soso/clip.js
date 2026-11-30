@@ -30,7 +30,8 @@
     foot: toURL(C.foot),
     wing: toURL(C.wing),
     laugh: toURL(C.laugh),
-    shy: toURL(C.shy)
+    shy: toURL(C.shy),
+    wake: toURL(C.wake)
   };
 
   var LAYER = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
@@ -65,6 +66,7 @@
   var wingV = mk(URLS.wing, 'clipWing');
   var bellyV = mk(URLS.laugh, 'clipBelly');
   var shyV = mk(URLS.shy, 'clipShy');
+  var wakeV = mk(URLS.wake, 'clipWake');
 
   var mode = 'idle', falling = false;
 
@@ -131,6 +133,7 @@
     talk: talk,
     fall: fall,
     drink: function(){ if (mode === 'fall') return; playOnce(drinkV, 'drink', toIdle); },
+    wake: function(){ playOnce(wakeV, 'wake', function(){ awake(); }); },
     sleep: function(){
       if (mode === 'fall') return;
       if (!sleepV || !sleepV.src) { toIdle(); return; }
@@ -149,7 +152,30 @@
     warm: function(){ for (var i = 0; i < all.length; i++) { try { all[i].load(); } catch(e){} } }
   };
 
-  toIdle();
+  /* مشهد البداية: نايمة، الشمس بتطلع، وبعدين تصحى وتسلم */
+  var woke = false;
+  function awake(){
+    if (woke) return;
+    woke = true;
+    if (window.DUCKSCENE) scene.style.backgroundImage = "url('" + window.DUCKSCENE + "')";
+    toIdle(true);
+    try { window.dispatchEvent(new CustomEvent('duckawake')); } catch(e){}
+  }
+  function opening(){
+    if (window.DUCKSCENE_SLEEP) scene.style.backgroundImage = "url('" + window.DUCKSCENE_SLEEP + "')";
+    document.body.classList.add('dawn');
+    setTimeout(function(){
+      document.body.classList.remove('dawn');
+      if (wakeV && wakeV.src) {
+        mode = 'wake';
+        start(wakeV);
+        show(wakeV);
+        wakeV.onended = function(){ wakeV.onended = null; awake(); };
+        setTimeout(awake, 4600);
+      } else { awake(); }
+    }, 1700);
+  }
+  opening();
   setTimeout(function(){ if (window.DUCKCLIP) window.DUCKCLIP.warm(); }, 1500);
 
   /* دبل تاتش على الرجلين: تقع */
