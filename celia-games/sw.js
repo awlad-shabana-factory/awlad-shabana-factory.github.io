@@ -1,5 +1,5 @@
 /* ألعاب سيليا - service worker: يخزن كل حاجة عشان تشتغل من غير نت */
-const CACHE = 'celia-games-v6';
+const CACHE = 'celia-games-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,11 @@ const ASSETS = [
   './aw-names1.js',
   './aw-names2.js',
   './aw-snd1.js',
-  './aw-snd2.js'
+  './aw-snd2.js',
+  './balloons3.html',
+  './bal-voices2.js',
+  './celia-crop.js',
+  './celia-photo5.js'
 ];
 
 self.addEventListener('install', event => {
