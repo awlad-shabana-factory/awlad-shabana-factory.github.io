@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#d3f9d8">
+<title>تطبيق سوسو الإسلامي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{background:linear-gradient(180deg,#d3f9d8 0%,#e3fafc 55%,#fff9db 100%)}
+#home,#back{position:fixed;top:calc(10px + env(safe-area-inset-top));z-index:50;width:60px;height:60px;border-radius:50%;border:4px solid #fff;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+#home{left:10px;background:#2f9e44;touch-action:none}
+#back{right:10px;background:#1c7ed6;display:none}
+#home i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.55)}
+#home.hold i{height:100%;transition:height .8s linear}
+#home span{position:relative}
+#stars{position:fixed;top:calc(16px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;z-index:40}
+#stars b{display:inline-block;background:rgba(255,255,255,.9);border-radius:24px;padding:4px 16px;font-size:24px;color:#e67700;direction:ltr}
+.view{position:fixed;left:0;right:0;top:calc(84px + env(safe-area-inset-top));bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px calc(24px + env(safe-area-inset-bottom));display:none}
+.view.on{display:block}
+h1{margin:6px 0 14px;text-align:center;font-size:clamp(26px,7.5vw,38px);color:#2b8a3e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:5px solid #b2f2bb;border-radius:30px;box-shadow:0 7px 0 rgba(0,0,0,.09);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;min-height:130px;text-align:center;font-weight:bold;color:#2b8a3e;font-size:clamp(20px,5.6vw,28px)}
+.card:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.09)}
+.card .e{font-size:clamp(44px,13vw,64px);line-height:1.1}
+.card small{font-size:clamp(14px,4vw,18px);color:#868e96;font-weight:normal}
+.big{grid-column:1/-1;min-height:150px;flex-direction:row;gap:16px;font-size:clamp(26px,7.4vw,36px)}
+.big.c2{border-color:#ffd8a8;color:#d9480f}.big.c3{border-color:#d0bfff;color:#5f3dc4}
+.hello{text-align:center;font-size:clamp(22px,6.4vw,32px);color:#c2255c;font-weight:bold;margin:2px 0 14px}
+.ay{background:#fff;border:5px solid #d8f5a2;border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.08);padding:16px 14px;margin-bottom:14px;text-align:center;font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic','Geeza Pro',serif;font-size:clamp(28px,8vw,42px);line-height:2.1;color:#1b4332}
+.ay.now{background:#fff3bf;border-color:#fcc419;transform:scale(1.02)}
+.ay em{font-style:normal;color:#e67700;font-size:.62em;white-space:nowrap}
+.ay.bs{border-color:#a5d8ff;color:#1864ab}
+#playall{position:sticky;bottom:0;display:flex;gap:12px;justify-content:center;padding-top:8px}
+.btn{border:0;border-radius:30px;padding:0 26px;height:74px;min-width:150px;font:bold clamp(22px,6vw,30px) 'Segoe UI',Tahoma,Arial,sans-serif;color:#fff;background:#2f9e44;box-shadow:0 7px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:10px}
+.btn:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn.o{background:#e8590c}.btn.b{background:#1c7ed6}.btn.g{background:#adb5bd}
+.dua{background:#fff;border:5px solid #ffd8a8;border-radius:30px;padding:20px 14px;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.09)}
+.dua .e{font-size:clamp(70px,22vw,110px);line-height:1.2}
+.dua .w{font-size:clamp(20px,5.6vw,26px);color:#d9480f;font-weight:bold;margin:6px 0 10px}
+.dua .t{font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic','Geeza Pro',serif;font-size:clamp(30px,8.4vw,44px);line-height:2.1;color:#1b4332}
+.story{background:#fff;border:5px solid #d0bfff;border-radius:30px;padding:18px 14px;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.09);min-height:48vh;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.story .e{font-size:clamp(80px,26vw,130px);line-height:1.2}
+.story .t{font-size:clamp(24px,6.8vw,34px);line-height:1.8;color:#4c2a85;font-weight:bold}
+.nav{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.dots{text-align:center;margin-top:12px;font-size:20px;letter-spacing:4px;color:#b197fc}
+.dots b{color:#7048e8}
+.fx{position:fixed;left:0;top:0;pointer-events:none;z-index:70;line-height:1}
+</style>
+</head>
+<body>
+<div id="home"><i></i><span>🏠</span></div>
+<div id="back"><span>➡️</span></div>
+<div id="stars"><b id="sc">⭐ 0</b></div>
+
+<div class="view on" id="v-home">
+ <div class="hello">السلام عليكم يا سوسو 🤍</div>
+ <div class="grid">
+  <div class="card big" data-go="surahs"><span class="e">📖</span><span>سور قصيرة</span></div>
+  <div class="card big c2" data-go="duas"><span class="e">🤲</span><span>أدعية حلوة</span></div>
+  <div class="card big c3" data-go="stories"><span class="e">🌙</span><span>قصص الأنبياء</span></div>
+ </div>
+</div>
+<div class="view" id="v-surahs"><h1>اختاري سورة</h1><div class="grid" id="sl"></div></div>
+<div class="view" id="v-surah"><h1 id="sn"></h1><div id="al"></div><div id="playall"><button class="btn" id="pl">▶️ شغّلي السورة</button></div></div>
+<div class="view" id="v-duas"><h1>أدعية حلوة</h1><div class="grid" id="dl"></div></div>
+<div class="view" id="v-dua"><div class="dua" id="dbox"></div><div class="nav"><button class="btn o" id="dn">التالي ⬅️</button><button class="btn g" id="dp">➡️ السابق</button></div></div>
+<div class="view" id="v-stories"><h1>قصص الأنبياء</h1><div class="grid" id="tl"></div></div>
+<div class="view" id="v-story"><div class="story" id="sbox"></div><div class="dots" id="sd"></div><div class="nav"><button class="btn b" id="tn">التالي ⬅️</button><button class="btn g" id="tp">➡️ السابق</button></div></div>
+
+<script src="aw-quran-1.js"></script><script src="aw-quran-2.js"></script><script src="aw-quran-3.js"></script><script src="aw-quran-4.js"></script><script src="aw-quran-5.js"></script><script src="aw-quran-6.js"></script><script src="aw-quran-7.js"></script>
+<script>
+var DATA={"s": [{"n": 1, "name": "الفاتحة", "emo": "🌟", "ay": ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "مَٰلِكِ يَوْمِ ٱلدِّينِ", "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"]}, {"n": 112, "name": "الإخلاص", "emo": "💛", "ay": ["قُلْ هُوَ ٱللَّهُ أَحَدٌ", "ٱللَّهُ ٱلصَّمَدُ", "لَمْ يَلِدْ وَلَمْ يُولَدْ", "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ"]}, {"n": 113, "name": "الفلق", "emo": "🌅", "ay": ["قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", "مِن شَرِّ مَا خَلَقَ", "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ", "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"]}, {"n": 114, "name": "الناس", "emo": "👨‍👩‍👧", "ay": ["قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", "مَلِكِ ٱلنَّاسِ", "إِلَٰهِ ٱلنَّاسِ", "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ"]}, {"n": 108, "name": "الكوثر", "emo": "🌊", "ay": ["إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ", "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ"]}, {"n": 103, "name": "العصر", "emo": "⏳", "ay": ["وَٱلْعَصْرِ", "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ", "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ"]}, {"n": 110, "name": "النصر", "emo": "🏆", "ay": ["إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ", "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًۭا", "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا"]}, {"n": 106, "name": "قريش", "emo": "🐪", "ay": ["لِإِيلَٰفِ قُرَيْشٍ", "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ", "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ", "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍۢ وَءَامَنَهُم مِّنْ خَوْفٍۭ"]}], "d": [["🌞", "لما نصحى من النوم", "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ"], ["🌙", "قبل ما ننام", "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا"], ["🍎", "قبل الأكل", "بِسْمِ اللَّهِ"], ["🥛", "بعد الأكل", "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ"], ["🚪", "لما نخرج من البيت", "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"], ["🤧", "لما نعطس", "الْحَمْدُ لِلَّهِ"], ["👋", "لما نسلّم على حد", "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ"], ["🎁", "لما حد يعمل معانا خير", "جَزَاكَ اللَّهُ خَيْرًا"], ["💞", "ندعي لماما وبابا", "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا"]], "t": [["🚢", "نوح عليه السلام", [["📣", "كان نبي الله نوح يحب قومه، وكان يقول لهم: اعبدوا الله وحده."], ["🔨", "قال الله لنوح: ابنِ سفينة كبيرة. فبنى السفينة بيديه وهو صابر."], ["🐘", "ركب مع نوح المؤمنون، وركب معهم من كل حيوان زوجان."], ["🌧️", "نزل مطر كثير، وسارت السفينة فوق الماء بأمان."], ["🌈", "نجّاهم الله، وكانوا سعداء. ربنا دايمًا يحمي اللي يسمع كلامه."]]], ["⭐", "إبراهيم عليه السلام", [["🌌", "كان إبراهيم صغيرًا ويحب أن يفكر. نظر إلى السماء بالليل فرأى النجوم."], ["🌙", "ثم رأى القمر، ثم رأى الشمس. وكلهم يغيبون ويختفون."], ["💡", "فقال إبراهيم: الله هو الذي خلق النجوم والقمر والشمس، وهو لا يغيب أبدًا."], ["🤍", "عبد إبراهيم الله وحده، وأحبه الله، وصار من أحب الناس إليه."]]], ["🌟", "يوسف عليه السلام", [["💭", "رأى يوسف في المنام أحد عشر كوكبًا والشمس والقمر ساجدين له. فحكى لأبيه يعقوب."], ["💙", "أحب يعقوب يوسف كثيرًا. فحزن إخوة يوسف وألقوه في بئر."], ["🐪", "جاءت قافلة وأخرجته من البئر، وأخذته إلى مصر."], ["🏰", "كبر يوسف وصار أمينًا وحكيمًا، وأعطاه الله علمًا كثيرًا."], ["🤗", "التقى يوسف بأهله بعد سنين، وسامح إخوته. والعفو شيء جميل."]]], ["🐋", "يونس عليه السلام", [["⛵", "ركب يونس سفينة في البحر، وهبّت الأمواج الكبيرة."], ["🐋", "ابتلع حوت كبير يونس، فصار في الظلام."], ["🤲", "دعا يونس ربه: لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ."], ["☀️", "سمع الله دعاءه، وأخرجه الحوت إلى الشاطئ. ربنا قريب يسمع من يدعوه."]]], ["🌊", "موسى عليه السلام", [["🧺", "كانت أم موسى خائفة عليه، فوضعته في صندوق صغير على النيل، وهي واثقة بالله."], ["🏠", "حمل الماء الصندوق إلى قصر كبير، وأحبته امرأة طيبة وربّته."], ["🌿", "كبر موسى وصار نبيًا، وأمره الله أن يساعد قومه."], ["🌊", "سار موسى بقومه إلى البحر، فشق الله لهم طريقًا في الماء، ونجّاهم."]]]]};
+(function(){
+'use strict';
+var AWQ=window.AWQ||{};
+var $=function(i){return document.getElementById(i);};
+function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+var stars=0; try{stars=+localStorage.getItem('celia-q-stars')||0;}catch(e){}
+function setStars(){ $('sc').textContent='⭐ '+stars; }
+function addStar(x,y){ stars++; try{localStorage.setItem('celia-q-stars',stars);}catch(e){} setStars(); burst(x,y); }
+setStars();
+function burst(x,y){ for(var i=0;i<9;i++){ var a=i/9*Math.PI*2+Math.random()*.4,d=70+Math.random()*60,el=document.createElement('div'); el.className='fx'; el.textContent=i%3?'⭐':'✨'; el.style.fontSize=(24+Math.random()*16)+'px'; el.style.left=x+'px'; el.style.top=y+'px'; document.body.appendChild(el); var an=el.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+Math.sin(a)*d+'px)) scale(1.1)',opacity:0}],{duration:900,easing:'ease-out'}); an.onfinish=(function(e){return function(){e.remove();};})(el); } }
+var au=new Audio(); au.preload='auto'; au.volume=.9;
+var stack=['home'], playing=null;
+function show(v){ var vs=document.querySelectorAll('.view'); for(var i=0;i<vs.length;i++) vs[i].classList.remove('on'); $('v-'+v).classList.add('on'); $('v-'+v).scrollTop=0; $('back').style.display=v==='home'?'none':'flex'; }
+function go(v){ stopAudio(); stack.push(v); show(v); }
+function back(){ stopAudio(); if(stack.length>1) stack.pop(); show(stack[stack.length-1]); }
+function stopAudio(){ playing=null; try{au.pause();}catch(e){} au.onended=null; var n=document.querySelector('.ay.now'); if(n) n.classList.remove('now'); var p=$('pl'); if(p){ p.textContent='▶️ شغّلي السورة'; p.className='btn'; } }
+$('back').addEventListener('pointerdown',function(e){ e.preventDefault(); back(); });
+document.addEventListener('pointerdown',function(e){ var c=e.target.closest&&e.target.closest('[data-go]'); if(c) go(c.getAttribute('data-go')); });
+/* surahs */
+var cur=null, items=[];
+DATA.s.forEach(function(s,i){ var d=document.createElement('div'); d.className='card'; d.innerHTML='<span class="e">'+s.emo+'</span><span>'+s.name+'</span><small>'+ar(s.ay.length)+' آيات</small>'; d.addEventListener('pointerdown',function(){ openS(i); }); $('sl').appendChild(d); });
+function key(s,i){ return ('00'+s.n).slice(-3)+('00'+(i+1)).slice(-3); }
+function playKey(k,cb,el){ var src=AWQ[k]; if(!src){ if(cb) cb(); return; } stopMark(); if(el) el.classList.add('now'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center',behavior:'smooth'}); au.onended=function(){ if(el) el.classList.remove('now'); if(cb) cb(); }; au.src=src; var p=au.play(); if(p&&p.catch) p.catch(function(){ if(el) el.classList.remove('now'); }); }
+function stopMark(){ var n=document.querySelector('.ay.now'); if(n) n.classList.remove('now'); }
+function openS(i){ cur=DATA.s[i]; $('sn').textContent='سورة '+cur.name; var al=$('al'); al.innerHTML=''; items=[];
+  if(cur.n!==1){ var b=document.createElement('div'); b.className='ay bs'; b.textContent='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'; b.addEventListener('pointerdown',function(){ stopAudio(); playKey('001001',null,b); }); al.appendChild(b); items.push({el:b,k:'001001'}); }
+  cur.ay.forEach(function(t,j){ var d=document.createElement('div'); d.className='ay'; d.innerHTML=t+' <em>﴿'+ar(j+1)+'﴾</em>'; d.addEventListener('pointerdown',function(){ stopAudio(); playKey(key(cur,j),null,d); }); al.appendChild(d); items.push({el:d,k:key(cur,j)}); });
+  go('surah'); }
+$('pl').addEventListener('pointerdown',function(e){ e.preventDefault(); if(playing){ stopAudio(); return; }
+  playing=1; $('pl').textContent='⏹️ وقف'; $('pl').className='btn o'; var n=0;
+  (function next(){ if(!playing) return; if(n>=items.length){ var r=$('pl').getBoundingClientRect(); stopAudio(); addStar(r.left+r.width/2,r.top); return; } var it=items[n++]; playKey(it.k,next,it.el); })(); });
+/* duas */
+var di=0;
+DATA.d.forEach(function(d,i){ var c=document.createElement('div'); c.className='card'; c.style.borderColor='#ffd8a8'; c.style.color='#d9480f'; c.innerHTML='<span class="e">'+d.slice(0,1)+'</span><span style="font-size:clamp(16px,4.6vw,22px)">'+d[1]+'</span>'; c.addEventListener('pointerdown',function(){ di=i; drawD(); go('dua'); }); $('dl').appendChild(c); });
+function drawD(){ var d=DATA.d[di]; $('dbox').innerHTML='<div class="e">'+d[0]+'</div><div class="w">'+d[1]+'</div><div class="t">'+d[2]+'</div>'; $('dp').style.visibility=di?'visible':'hidden'; $('dn').textContent=di<DATA.d.length-1?'التالي ⬅️':'⭐ برافو'; }
+$('dn').addEventListener('pointerdown',function(e){ e.preventDefault(); if(di<DATA.d.length-1){ di++; drawD(); } else { var r=e.target.getBoundingClientRect(); addStar(r.left+r.width/2,r.top); back(); } });
+$('dp').addEventListener('pointerdown',function(e){ e.preventDefault(); if(di){ di--; drawD(); } });
+/* stories */
+var ti=0,pi=0;
+DATA.t.forEach(function(s,i){ var c=document.createElement('div'); c.className='card'; c.style.borderColor='#d0bfff'; c.style.color='#5f3dc4'; c.innerHTML='<span class="e">'+s[0]+'</span><span style="font-size:clamp(16px,4.6vw,22px)">'+s[1]+'</span>'; c.addEventListener('pointerdown',function(){ ti=i; pi=-1; drawS(); go('story'); }); $('tl').appendChild(c); });
+function drawS(){ var s=DATA.t[ti], n=s[2].length, h; 
+  if(pi<0) h='<div class="e">'+s[0]+'</div><div class="t">قصة '+s[1]+'</div>'; else h='<div class="e">'+s[2][pi][0]+'</div><div class="t">'+s[2][pi][1]+'</div>';
+  $('sbox').innerHTML=h; var d=''; for(var i=-1;i<n;i++) d+=(i===pi?'<b>●</b>':'○'); $('sd').innerHTML=d;
+  $('tp').style.visibility=pi>=0?'visible':'hidden'; $('tn').textContent=pi<n-1?'التالي ⬅️':'⭐ برافو'; }
+$('tn').addEventListener('pointerdown',function(e){ e.preventDefault(); var n=DATA.t[ti][2].length; if(pi<n-1){ pi++; drawS(); } else { var r=e.target.getBoundingClientRect(); addStar(r.left+r.width/2,r.top); back(); } });
+$('tp').addEventListener('pointerdown',function(e){ e.preventDefault(); if(pi>=0){ pi--; drawS(); } });
+/* exit */
+var home=$('home'),hT=null;
+home.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); home.classList.add('hold'); hT=setTimeout(function(){ location.href='index.html'; },800); });
+function cancel(){ home.classList.remove('hold'); clearTimeout(hT); }
+['pointerup','pointercancel','pointerleave'].forEach(function(n){ home.addEventListener(n,cancel); });
+})();
+</script>
+<script src="/celia-games/celia-offline.js?v=1"></script>
+</body>
+</html>
