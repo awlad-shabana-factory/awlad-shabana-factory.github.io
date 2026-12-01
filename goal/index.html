@@ -42,7 +42,7 @@ footer{padding:16px;text-align:center;font-size:11px;color:#58786a;line-height:1
 <div class="days"><button id="nx">›</button><div class="d" id="dl"></div><button id="pv">‹</button></div>
 <div class="tabs"><div class="chip on" id="t1">المباريات</div><div class="chip" id="t2">الترتيب</div></div></header>
 <main id="main"></main>
-<footer>بدون إعلانات • بدون بث • الأزرار بتفتح القنوات والمنصات الرسمية<br>كل الدوريات والكؤوس حول العالم • المصادر: ESPN • TheSportsDB (الدوري المصري)</footer>
+<footer>بدون إعلانات • بدون بث • الأزرار بتفتح القنوات والمنصات الرسمية<br>المباريات المتاحة من مصادرنا • المصادر: ESPN • TheSportsDB (الدوري المصري)</footer>
 <script src="egy.js"></script>
 <script>
 const BEIN={n:'beIN SPORTS',u:'https://www.beinsports.com/ar-mena'},ON={n:'ON Sport',u:'https://www.onsportplus.com/'};
@@ -83,21 +83,28 @@ const fmtD=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d);
 const dayKey=()=>fmtD(new Date(Date.now()+off*864e5));
 const fmtT=d=>new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(d);
 const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-async function jget(u,key){try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();ls.s(key,j);return j}catch(e){return ls.g(key)}}
+let INC=false;
+async function jget(u,key){try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();ls.s(key,j);return j}catch(e){INC=true;return ls.g(key)}}
+/* ESPN يقسم الأيام بتوقيت أمريكا، فبنجيب اليوم اللي قبله واللي بعده ونفلتر بتوقيت القاهرة */
+async function espnEvents(path,k,tag){
+ const ds=[addDays(k,-1),k,addDays(k,1)];
+ const rs=await Promise.all(ds.map(d=>jget(`https://site.api.espn.com/apis/site/v2/sports/soccer/${path}/scoreboard?dates=${ymd(d)}${path==='all'?'&limit=500':''}`,'sb:'+tag+':'+d)));
+ if(rs.every(r=>!r))return null;
+ const seen=new Set(),out=[];rs.forEach(j=>(j&&j.events||[]).forEach(e=>{if(seen.has(e.id))return;seen.add(e.id);if(fmtD(new Date(e.date))===k)out.push(e)}));return out}
 const ymd=s=>s.replace(/-/g,'');
 function addDays(k,n){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function ev2m(e,g){const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away'),st=e.status.type;
  return{id:e.id,g,t:new Date(e.date),h:h.team.displayName,a:a.team.displayName,hl:h.team.logo,al:a.team.logo,hs:h.score,as:a.score,state:st.state,clock:e.status.displayClock,det:st.shortDetail}}
 /* ESPN: دوري واحد */
 async function espnDay(id,k){
- const j=await jget(`https://site.api.espn.com/apis/site/v2/sports/soccer/${id}/scoreboard?dates=${ymd(k)}`,'sb:'+id+':'+k);
- if(!j)return null;const lg=LGM[id];
- return (j.events||[]).filter(e=>fmtD(new Date(e.date))===k).map(e=>{const m=ev2m(e,lg.n);m.bc=lg.bc;m.site=lg.site;return m})}
+ const evs=await espnEvents(id,k,id);
+ if(!evs)return null;const lg=LGM[id];
+ return evs.map(e=>{const m=ev2m(e,lg.n);m.bc=lg.bc;m.site=lg.site;return m})}
 /* ESPN: كل المباريات حول العالم */
 async function espnAllDay(k){
- const j=await jget(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${ymd(k)}&limit=500`,'sb:ALL:'+k);
- if(!j)return null;
- return (j.events||[]).filter(e=>fmtD(new Date(e.date))===k).map(e=>{
+ const evs=await espnEvents('all',k,'ALL');
+ if(!evs)return null;
+ return evs.map(e=>{
   let g=(e.competitions[0].altGameNote||'بطولات تانية').split(',')[0].trim();
   if(/^FIFA World Cup/i.test(g))g='FIFA World Cup';
   const m=ev2m(e,g);m.bc=bcFor(g);m.site=siteFor(g);return m})}
@@ -123,9 +130,9 @@ function card(m){let mid,st='';
  const T=(n,lg,c)=>`<div class="tm ${c}">${lg?`<img src="${lg}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${nm(n)}</span></div>`;
  return `<div class="m ${m.state==='in'?'live':''}"><div class="t">${T(m.h,m.hl,'h')}<div class="sc">${mid}${st}</div>${T(m.a,m.al,'a')}</div>${btn}</div>`}
 async function renderMatches(){
- const k=dayKey();const main=$('main');const ms=await dayMatches(k);
+ const k=dayKey();const main=$('main');INC=false;const ms=await dayMatches(k);const incW=INC?'<div class="note" style="color:#ffd48a">⚠️ البيانات ناقصة: في مصدر ماردّش، فممكن تكون في مباريات مش ظاهرة. جرّب تاني بعد شوية.</div>':'';
  $('dl').innerHTML=dayName(k);
- if(!ms.length){main.innerHTML='<div class="msg">مفيش مباريات في اليوم ده'+(cur==='all'?'':' للدوري ده')+'</div>';return}
+ if(!ms.length){main.innerHTML=INC?incW.replace('class="note"','class="msg"'):'<div class="msg">مفيش مباريات متاحة من مصادرنا في اليوم ده'+(cur==='all'?'':' للدوري ده')+'</div>';return}
  let h='';
  if(cur==='all'){
   const tops=ms.filter(m=>prio(m.g)<8||isBig(m));
@@ -139,7 +146,7 @@ async function renderMatches(){
   ms.forEach(m=>h+=card(m));
   if(cur==='egy')h+='<div class="note">ملحوظة: نتايج الدوري المصري بتتحدث بعد المباراة، مش لحظة بلحظة.</div>';
  }
- main.innerHTML=h;$('upd').textContent='آخر تحديث '+fmtT(new Date())}
+ main.innerHTML=incW+h;$('upd').textContent='آخر تحديث '+fmtT(new Date())}
 function dayName(k){const t=fmtD(new Date());const d=new Date(k+'T12:00:00Z');const n=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(d);
  const lab=k===t?'النهارده':k===addDays(t,1)?'بكرة':k===addDays(t,-1)?'امبارح':'';return (lab?lab+'<small>'+n+'</small>':n)}
 /* standings */
