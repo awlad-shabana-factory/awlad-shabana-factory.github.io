@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1410"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
-<title>ملعب - مواعيد ونتايج المباريات</title>
+<title>ملعب - كل مباريات اليوم</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#0b1410;color:#eaf3ee;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
@@ -15,7 +15,9 @@ h1{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px}h1 smal
 .days .d{flex:1;text-align:center;font-weight:700;font-size:15px}.days .d small{display:block;font-weight:400;color:#7fa58f;font-size:12px}
 .tabs{display:flex;gap:6px;margin-top:6px}.tabs .chip{flex:1;text-align:center}
 main{padding:10px 12px 40px;max-width:640px;margin:auto}
-.lg{margin:14px 2px 6px;font-size:13px;color:#7fa58f;font-weight:700}
+.lg{margin:16px 2px 6px;font-size:13px;color:#7fa58f;font-weight:700;display:flex;align-items:center;gap:6px}
+.lg .cnt{font-weight:400;font-size:11px;color:#58786a}
+.lg.top{color:#ffd48a;font-size:14px}
 .m{background:#12211a;border:1px solid #1e3328;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .m.live{border-color:#e74c3c}
 .t{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
@@ -40,20 +42,40 @@ footer{padding:16px;text-align:center;font-size:11px;color:#58786a;line-height:1
 <div class="days"><button id="nx">›</button><div class="d" id="dl"></div><button id="pv">‹</button></div>
 <div class="tabs"><div class="chip on" id="t1">المباريات</div><div class="chip" id="t2">الترتيب</div></div></header>
 <main id="main"></main>
-<footer>بدون إعلانات • بدون بث • الأزرار بتفتح القنوات والمنصات الرسمية<br>المصادر: ESPN (النتايج والترتيب) • TheSportsDB (الدوري المصري)</footer>
+<footer>بدون إعلانات • بدون بث • الأزرار بتفتح القنوات والمنصات الرسمية<br>كل الدوريات والكؤوس حول العالم • المصادر: ESPN • TheSportsDB (الدوري المصري)</footer>
 <script src="egy.js"></script>
 <script>
 const BEIN={n:'beIN SPORTS',u:'https://www.beinsports.com/ar-mena'},ON={n:'ON Sport',u:'https://www.onsportplus.com/'};
 const LG=[
-{id:'all',n:'الكل'},
+{id:'all',n:'كل المباريات'},
 {id:'egy',n:'الدوري المصري',src:'ts',bc:ON},
-{id:'uefa.champions',n:'دوري أبطال أوروبا',bc:BEIN},
-{id:'eng.1',n:'الدوري الإنجليزي',bc:BEIN},
-{id:'esp.1',n:'الدوري الإسباني',bc:BEIN},
-{id:'fra.1',n:'الدوري الفرنسي',bc:BEIN},
-{id:'ita.1',n:'الدوري الإيطالي',site:'https://www.legaseriea.it/en'},
-{id:'ger.1',n:'الدوري الألماني',site:'https://www.bundesliga.com/en/bundesliga'}];
-const AR={"Al Ahly":"الأهلي","Zamalek":"الزمالك","Pyramids":"بيراميدز","Ceramica Cleopatra":"سيراميكا كليوباترا","Al Ittihad Alexandria":"الاتحاد السكندري","Al Masry":"المصري","Tala'ea El Gaish":"طلائع الجيش","Wadi Degla":"وادي دجلة","Ghazl El Mahalla":"غزل المحلة","Petrojet":"بتروجت","ENPPI":"إنبي","Smouha":"سموحة","Future FC":"فيوتشر","Zed FC":"زد","El Gouna":"الجونة","Haras El Hodoud":"حرس الحدود","Pharco":"فاركو","National Bank of Egypt":"البنك الأهلي","Modern Sport":"مودرن سبورت","Kahrabaa Ismailia":"كهرباء الإسماعيلية","El Mokawloon":"المقاولون العرب","Arab Contractors":"المقاولون العرب","Bank El Ahly":"البنك الأهلي","Al-Mokawloon al-Arab":"المقاولون العرب","Al Mokawloon":"المقاولون العرب","Tala'ea El Gaish":"طلائع الجيش"};
+{id:'uefa.champions',n:'دوري الأبطال',bc:BEIN},
+{id:'eng.1',n:'الإنجليزي',bc:BEIN},
+{id:'esp.1',n:'الإسباني',bc:BEIN},
+{id:'tur.1',n:'التركي'},
+{id:'ita.1',n:'الإيطالي',site:'https://www.legaseriea.it/en'},
+{id:'ger.1',n:'الألماني',site:'https://www.bundesliga.com/en/bundesliga'},
+{id:'fra.1',n:'الفرنسي',bc:BEIN}];
+/* ترتيب أهمية البطولات في صفحة "كل المباريات" */
+const PRIO=[/الدوري المصري/,/^uefa champions league/i,/^english premier league$/i,/^laliga$/i,/^(italian )?serie a$/i,/^turkish super lig/i,/^german bundesliga/i,/^(french )?ligue 1/i,/^uefa europa league/i,/^uefa (europa )?conference league/i,/^english fa cup/i,/^efl cup/i,/^copa del rey/i,/^coppa italia/i,/^german cup/i,/^french cup/i,/^saudi pro league/i,/^caf champions league/i,/^afc champions league/i,/^fifa world cup$/i];
+const prio=g=>{const i=PRIO.findIndex(p=>p.test(g));return i<0?100:i};
+/* أسماء البطولات بالعربي */
+const GAR=[[/uefa champions league/i,'دوري أبطال أوروبا'],[/uefa europa league/i,'الدوري الأوروبي'],[/conference league/i,'دوري المؤتمر الأوروبي'],[/english premier league/i,'الدوري الإنجليزي'],[/^laliga 2/i,'الدرجة الثانية الإسباني'],[/laliga/i,'الدوري الإسباني'],[/serie a/i,'الدوري الإيطالي'],[/turkish super lig/i,'الدوري التركي'],[/bundesliga/i,'الدوري الألماني'],[/ligue 1/i,'الدوري الفرنسي'],[/fa cup/i,'كأس الاتحاد الإنجليزي'],[/efl cup|carabao/i,'كأس الرابطة الإنجليزية'],[/copa del rey/i,'كأس ملك إسبانيا'],[/coppa italia/i,'كأس إيطاليا'],[/german cup|dfb.pokal/i,'كأس ألمانيا'],[/french cup|coupe de france/i,'كأس فرنسا'],[/saudi pro league/i,'الدوري السعودي'],[/caf champions league/i,'دوري أبطال أفريقيا'],[/afc champions league/i,'دوري أبطال آسيا'],[/^fifa world cup/i,'كأس العالم'],[/eredivisie/i,'الدوري الهولندي'],[/liga portugal/i,'الدوري البرتغالي'],[/\bmls\b/i,'الدوري الأمريكي'],[/brazil/i,'الدوري البرازيلي'],[/scottish|spfl/i,'الدوري الاسكتلندي'],[/league championship/i,'الدرجة الأولى الإنجليزي'],[/league one/i,'الدرجة الثانية الإنجليزي'],[/league two/i,'الدرجة الثالثة الإنجليزي'],[/friendly/i,'مباريات ودية'],[/women/i,'كرة سيدات']];
+const gname=g=>{const f=GAR.find(x=>x[0].test(g));return f?f[1]:g};
+/* القنوات الرسمية حسب البطولة */
+function bcFor(g){const s=g.toLowerCase();
+ if(g==='الدوري المصري')return ON;
+ if(/^uefa (champions|europa|europa conference|conference) league/.test(s))return BEIN;
+ if(s==='english premier league'||s==='laliga'||s==='french ligue 1'||s==='ligue 1')return BEIN;
+ return null}
+function siteFor(g){const s=g.toLowerCase();
+ if(/\bserie a\b|coppa italia/.test(s))return'https://www.legaseriea.it/en';
+ if(/bundesliga|german cup/.test(s))return'https://www.bundesliga.com/en/bundesliga';
+ return null}
+/* أندية كبيرة لقسم أهم المباريات */
+const BIG=['real madrid','barcelona','atlético madrid','atletico madrid','manchester city','manchester united','liverpool','arsenal','chelsea','tottenham','bayern munich','borussia dortmund','paris saint-germain','inter','ac milan','juventus','napoli','roma','galatasaray','fenerbahçe','fenerbahce','beşiktaş','besiktas','al ahly','zamalek','pyramids','al hilal','al nassr','al-ahly'];
+const isBig=m=>BIG.some(b=>m.h.toLowerCase().includes(b)||m.a.toLowerCase().includes(b));
+const AR={"Al Ahly":"الأهلي","Zamalek":"الزمالك","Pyramids":"بيراميدز","Ceramica Cleopatra":"سيراميكا كليوباترا","Al Ittihad Alexandria":"الاتحاد السكندري","Al Masry":"المصري","Tala'ea El Gaish":"طلائع الجيش","Wadi Degla":"وادي دجلة","Ghazl El Mahalla":"غزل المحلة","Petrojet":"بتروجت","ENPPI":"إنبي","Smouha":"سموحة","Future FC":"فيوتشر","Zed FC":"زد","El Gouna":"الجونة","Haras El Hodoud":"حرس الحدود","Pharco":"فاركو","National Bank of Egypt":"البنك الأهلي","Modern Sport":"مودرن سبورت","Kahrabaa Ismailia":"كهرباء الإسماعيلية","El Mokawloon":"المقاولون العرب","Arab Contractors":"المقاولون العرب","Al-Mokawloon al-Arab":"المقاولون العرب","Al Mokawloon":"المقاولون العرب"};
 const nm=n=>AR[n]||n;
 const TZ='Africa/Cairo',$=id=>document.getElementById(id);
 let cur='all',tab=1,off=0;{const q=new URLSearchParams(location.hash.slice(1));if(q.get('l')&&LG.some(x=>x.id===q.get('l')))cur=q.get('l');if(q.get('t')==='2')tab=2;off=+q.get('d')||0}
@@ -64,40 +86,59 @@ const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 async function jget(u,key){try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();ls.s(key,j);return j}catch(e){return ls.g(key)}}
 const ymd=s=>s.replace(/-/g,'');
 function addDays(k,n){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
-/* ESPN */
+function ev2m(e,g){const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away'),st=e.status.type;
+ return{id:e.id,g,t:new Date(e.date),h:h.team.displayName,a:a.team.displayName,hl:h.team.logo,al:a.team.logo,hs:h.score,as:a.score,state:st.state,clock:e.status.displayClock,det:st.shortDetail}}
+/* ESPN: دوري واحد */
 async function espnDay(id,k){
  const j=await jget(`https://site.api.espn.com/apis/site/v2/sports/soccer/${id}/scoreboard?dates=${ymd(k)}`,'sb:'+id+':'+k);
  if(!j)return null;const lg=LGM[id];
- return (j.events||[]).filter(e=>fmtD(new Date(e.date))===k).map(e=>{const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away'),st=e.status.type;
-  return{lg:id,t:new Date(e.date),h:h.team.displayName,a:a.team.displayName,hl:h.team.logo,al:a.team.logo,hs:h.score,as:a.score,state:st.state,clock:e.status.displayClock,det:st.shortDetail,desc:st.description}})}
-/* Egypt */
+ return (j.events||[]).filter(e=>fmtD(new Date(e.date))===k).map(e=>{const m=ev2m(e,lg.n);m.bc=lg.bc;m.site=lg.site;return m})}
+/* ESPN: كل المباريات حول العالم */
+async function espnAllDay(k){
+ const j=await jget(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${ymd(k)}&limit=500`,'sb:ALL:'+k);
+ if(!j)return null;
+ return (j.events||[]).filter(e=>fmtD(new Date(e.date))===k).map(e=>{
+  let g=(e.competitions[0].altGameNote||'بطولات تانية').split(',')[0].trim();
+  if(/^FIFA World Cup/i.test(g))g='FIFA World Cup';
+  const m=ev2m(e,g);m.bc=bcFor(g);m.site=siteFor(g);return m})}
+/* الدوري المصري */
 function egyAll(){const m=new Map();(window.EGY?EGY.ev:[]).forEach(e=>m.set(e[0]+e[1],e));const x=ls.g('egyx')||{};Object.values(x).forEach(e=>m.set(e[0]+e[1],e));return [...m.values()]}
 async function egyDay(k){
  const cached=(ls.g('egyd')||{})[k];const today=fmtD(new Date());
  let ev=null;
  if(!cached||k>=addDays(today,-1)){try{const r=await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsday.php?l=4829&d=${k}`);if(r.ok){const j=await r.json();ev=(j.events||[]).map(e=>[e.strTimestamp,e.strHomeTeam,e.strAwayTeam,e.intHomeScore,e.intAwayScore,e.strStatus,e.strHomeTeamBadge,e.strAwayTeamBadge]);const c=ls.g('egyd')||{};c[k]=ev;ls.s('egyd',c);const x=ls.g('egyx')||{};ev.forEach(e=>x[e[0]+e[1]]=e);ls.s('egyx',x)}}catch(e){}}
- if(!ev){ev=cached|| (window.EGY?EGY.ev.filter(e=>fmtD(new Date(e[0]+'Z'))===k):null)}
+ if(!ev){ev=cached||(window.EGY?EGY.ev:null)}
  if(!ev)return null;
- return ev.filter(e=>fmtD(new Date(e[0]+'Z'))===k||true).map(e=>{const t=new Date(e[0]+'Z'),fin=['FT','AET','PEN'].includes(e[5]),sc=e[3]!=null&&e[3]!=='';let state=fin?'post':(e[5]&&e[5]!=='NS'&&e[5]!=='TBD'&&sc?'in':'pre');
-  return{lg:'egy',t,h:e[1],a:e[2],hl:e[6],al:e[7],hs:e[3],as:e[4],state,clock:'',det:e[5],desc:''}}).filter(x=>fmtD(x.t)===k)}
+ return ev.map(e=>{const t=new Date(e[0]+'Z'),fin=['FT','AET','PEN'].includes(e[5]),sc=e[3]!=null&&e[3]!=='';let state=fin?'post':(e[5]&&e[5]!=='NS'&&e[5]!=='TBD'&&sc?'in':'pre');
+  return{id:'egy'+e[0]+e[1],g:'الدوري المصري',t,h:e[1],a:e[2],hl:e[6],al:e[7],hs:e[3],as:e[4],state,clock:'',det:e[5],bc:ON}}).filter(x=>fmtD(x.t)===k)}
 const LGM=Object.fromEntries(LG.map(l=>[l.id,l]));
 async function dayMatches(k){
- const ids=cur==='all'?LG.filter(l=>l.id!=='all').map(l=>l.id):[cur];
- const res=await Promise.all(ids.map(id=>id==='egy'?egyDay(k):espnDay(id,k)));
- return res.flatMap(r=>r||[]).sort((a,b)=>a.t-b.t)}
-function card(m){const l=LGM[m.lg];let mid,st='';
+ if(cur==='all'){const r=await Promise.all([espnAllDay(k),egyDay(k)]);const ms=[...(r[0]||[]),...(r[1]||[])];return ms.sort((a,b)=>a.t-b.t)}
+ const id=cur;const r=await (id==='egy'?egyDay(k):espnDay(id,k));return(r||[]).sort((a,b)=>a.t-b.t)}
+function card(m){let mid,st='';
  if(m.state==='pre'){mid=`<b>${fmtT(m.t)}</b>`;st='<i>لسه</i>'}
  else{mid=`<b>${m.hs??0} - ${m.as??0}</b>`;st=m.state==='in'?`<i>🔴 لايف ${m.clock||m.det||''}</i>`:'<i>انتهت</i>'}
- let btn='';if(l.bc&&m.state!=='post')btn=`<a class="btn" target="_blank" rel="noopener" href="${l.bc.u}">${m.state==='in'?'🔴 شاهد الآن':'📺 شاهد'} على ${l.bc.n} (القناة الرسمية)</a>`;
- else if(l.site)btn=`<a class="btn alt" target="_blank" rel="noopener" href="${l.site}">الصفحة الرسمية للدوري</a>`;
+ let btn='';if(m.bc&&m.state!=='post')btn=`<a class="btn" target="_blank" rel="noopener" href="${m.bc.u}">${m.state==='in'?'🔴 شاهد الآن':'📺 شاهد'} على ${m.bc.n} (القناة الرسمية)</a>`;
+ else if(m.site)btn=`<a class="btn alt" target="_blank" rel="noopener" href="${m.site}">الصفحة الرسمية للبطولة</a>`;
  const T=(n,lg,c)=>`<div class="tm ${c}">${lg?`<img src="${lg}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${nm(n)}</span></div>`;
  return `<div class="m ${m.state==='in'?'live':''}"><div class="t">${T(m.h,m.hl,'h')}<div class="sc">${mid}${st}</div>${T(m.a,m.al,'a')}</div>${btn}</div>`}
 async function renderMatches(){
  const k=dayKey();const main=$('main');const ms=await dayMatches(k);
  $('dl').innerHTML=dayName(k);
- if(!ms.length){main.innerHTML='<div class="msg">مفيش مباريات في اليوم ده للدوريات المختارة</div>';return}
- let h='',last='';ms.forEach(m=>{if(m.lg!==last){h+=`<div class="lg">${LGM[m.lg].n}</div>`;last=m.lg}h+=card(m)});
- if(ms.some(m=>m.lg==='egy'))h+='<div class="note">ملحوظة: نتايج الدوري المصري بتتحدث بعد المباراة، مش لحظة بلحظة. باقي الدوريات لايف.</div>';
+ if(!ms.length){main.innerHTML='<div class="msg">مفيش مباريات في اليوم ده'+(cur==='all'?'':' للدوري ده')+'</div>';return}
+ let h='';
+ if(cur==='all'){
+  const tops=ms.filter(m=>prio(m.g)<8||isBig(m));
+  const seen=new Set();const uniq=tops.filter(m=>!seen.has(m.id)&&seen.add(m.id)).slice(0,10);
+  if(uniq.length){h+='<div class="lg top">⭐ أهم مباريات اليوم</div>';uniq.forEach(m=>h+=card(m))}
+  const groups=new Map();ms.forEach(m=>{if(!groups.has(m.g))groups.set(m.g,[]);groups.get(m.g).push(m)});
+  const names=[...groups.keys()].sort((a,b)=>prio(a)-prio(b)||gname(a).localeCompare(gname(b)));
+  names.forEach(g=>{h+=`<div class="lg">${gname(g)}<span class="cnt">${groups.get(g).length}</span></div>`;groups.get(g).forEach(m=>h+=card(m))});
+  if(ms.some(m=>m.g==='الدوري المصري'))h+='<div class="note">ملحوظة: نتايج الدوري المصري بتتحدث بعد المباراة، مش لحظة بلحظة. باقي البطولات لايف.</div>';
+ }else{
+  ms.forEach(m=>h+=card(m));
+  if(cur==='egy')h+='<div class="note">ملحوظة: نتايج الدوري المصري بتتحدث بعد المباراة، مش لحظة بلحظة.</div>';
+ }
  main.innerHTML=h;$('upd').textContent='آخر تحديث '+fmtT(new Date())}
 function dayName(k){const t=fmtD(new Date());const d=new Date(k+'T12:00:00Z');const n=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(d);
  const lab=k===t?'النهارده':k===addDays(t,1)?'بكرة':k===addDays(t,-1)?'امبارح':'';return (lab?lab+'<small>'+n+'</small>':n)}
@@ -106,14 +147,13 @@ function egyTable(){const T={};const g=(n,b)=>T[n]||(T[n]={n,b,p:0,w:0,d:0,l:0,g
  egyAll().forEach(e=>{if(!['FT','AET','PEN'].includes(e[5])||e[3]==null||e[3]==='')return;const hs=+e[3],as=+e[4],H=g(e[1],e[6]),A=g(e[2],e[7]);H.p++;A.p++;H.gf+=hs;H.ga+=as;A.gf+=as;A.ga+=hs;
   if(hs>as){H.w++;A.l++;H.pts+=3}else if(hs<as){A.w++;H.l++;A.pts+=3}else{H.d++;A.d++;H.pts++;A.pts++}});
  return Object.values(T).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
-async function egyCatchUp(){ // fetch results for days after the saved snapshot, a few at a time
+async function egyCatchUp(){
  const x=ls.g('egyd')||{};const today=fmtD(new Date());let k=addDays(EGY.end,1),n=0;
  while(k<=today&&n<6){if(!x[k]){await egyDay(k);n++;await new Promise(r=>setTimeout(r,1200))}k=addDays(k,1)}}
 function tbl(rows){return `<table><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr>`+rows.map((r,i)=>`<tr class="${i<4?'z':''}"><td>${i+1}</td><td class="n">${r.b?`<img src="${r.b}" alt="" onerror="this.remove()">`:''}${nm(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td dir="ltr">${r.gf-r.ga}</td><td><b>${r.pts}</b></td></tr>`).join('')+'</table>'}
 async function renderStand(){
  const main=$('main');$('dl').innerHTML='الترتيب';let id=cur==='all'?'eng.1':cur;
  if(id==='egy'){main.innerHTML='<div class="msg">جاري حساب الترتيب...</div>';if(window.EGY)await egyCatchUp();main.innerHTML=tbl(egyTable())+'<div class="note">الترتيب محسوب من نتايج الموسم الحالي (3 نقط للفوز).</div>';return}
- if(id==='uefa.champions'){}
  main.innerHTML='<div class="msg">جاري التحميل...</div>';
  const j=await jget(`https://site.api.espn.com/apis/v2/sports/soccer/${id}/standings`,'st:'+id);
  if(!j||!j.children){main.innerHTML='<div class="msg">الترتيب مش متاح دلوقتي</div>';return}
