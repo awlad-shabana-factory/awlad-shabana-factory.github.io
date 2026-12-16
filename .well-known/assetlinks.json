@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.awladshabana.tts",
+      "sha256_cert_fingerprints": [
+        "4D:38:2B:78:A4:22:A8:C9:66:F1:40:C8:3C:39:7E:53:A2:AF:35:B4:08:E7:72:4C:FB:92:1E:C8:5D:12:BA:CB"
+      ]
+    }
+  }
+]
