@@ -51,6 +51,13 @@ h1{margin:6px 0 14px;text-align:center;font-size:clamp(26px,7.5vw,38px);color:#2
 .src.hold i{width:100%;transition:width 1s linear}
 .srcn{text-align:center;color:#868e96;font-size:14px;direction:ltr;margin-top:4px}
 .fx{position:fixed;left:0;top:0;pointer-events:none;z-index:70;line-height:1}
+
+#sallwrap{margin:0 0 14px}
+#sa{width:100%;background:#7048e8}
+.splay{display:flex;justify-content:center;margin-top:14px}
+.pbar{height:10px;border-radius:10px;background:#e5dbff;overflow:hidden;margin:12px auto 0;max-width:340px;display:none}
+.pbar.on{display:block}
+.pbar i{display:block;height:100%;width:0;background:#7048e8;border-radius:10px}
 </style>
 </head>
 <body>
@@ -72,8 +79,8 @@ h1{margin:6px 0 14px;text-align:center;font-size:clamp(26px,7.5vw,38px);color:#2
 <div class="view" id="v-surah"><h1 id="sn"></h1><div id="al"></div><div id="playall"><button class="btn" id="pl">▶️ شغّلي السورة</button></div></div>
 <div class="view" id="v-duas"><h1>أدعية حلوة</h1><div class="grid" id="dl"></div></div>
 <div class="view" id="v-dua"><div class="dua" id="dbox"></div><div class="nav"><button class="btn o" id="dn">التالي ⬅️</button><button class="btn g" id="dp">➡️ السابق</button></div></div>
-<div class="view" id="v-stories"><h1>قصص الأنبياء</h1><div class="grid" id="tl"></div></div>
-<div class="view" id="v-story"><div class="story" id="sbox"></div><div class="dots" id="sd"></div><div class="nav"><button class="btn b" id="tn">التالي ⬅️</button><button class="btn g" id="tp">➡️ السابق</button></div></div>
+<div class="view" id="v-stories"><h1>قصص الأنبياء</h1><div id="sallwrap"><button class="btn" id="sa">▶️ اسمعهم كلهم</button></div><div class="grid" id="tl"></div></div>
+<div class="view" id="v-story"><div class="story" id="sbox"></div><div class="dots" id="sd"></div><div class="splay"><button class="btn b" id="sp">▶️ اسمع القصة</button></div><div class="pbar" id="pb"><i></i></div><div class="nav"><button class="btn b" id="tn">التالي ⬅️</button><button class="btn g" id="tp">➡️ السابق</button></div></div>
 
 <script src="aw-quran-1.js"></script><script src="aw-quran-2.js"></script><script src="aw-quran-3.js"></script><script src="aw-quran-4.js"></script><script src="aw-quran-5.js"></script><script src="aw-quran-6.js"></script><script src="aw-quran-7.js"></script>
 <script>
@@ -93,7 +100,7 @@ var stack=['home'], playing=null;
 function show(v){ var vs=document.querySelectorAll('.view'); for(var i=0;i<vs.length;i++) vs[i].classList.remove('on'); $('v-'+v).classList.add('on'); $('v-'+v).scrollTop=0; $('back').style.display=v==='home'?'none':'flex'; }
 function go(v){ stopAudio(); stack.push(v); show(v); }
 function back(){ stopAudio(); if(stack.length>1) stack.pop(); show(stack[stack.length-1]); }
-function stopAudio(){ playing=null; try{au.pause();}catch(e){} au.onended=null; var n=document.querySelector('.ay.now'); if(n) n.classList.remove('now'); var p=$('pl'); if(p){ p.textContent='▶️ شغّلي السورة'; p.className='btn'; } }
+function stopAudio(){ playing=null; try{au.pause();}catch(e){} au.onended=null; var n=document.querySelector('.ay.now'); if(n) n.classList.remove('now'); var p=$('pl'); if(p){ p.textContent='▶️ شغّلي السورة'; p.className='btn'; } stStop(); }
 $('back').addEventListener('pointerdown',function(e){ e.preventDefault(); back(); });
 document.addEventListener('pointerdown',function(e){ var c=e.target.closest&&e.target.closest('[data-go]'); if(c) go(c.getAttribute('data-go')); });
 /* surahs */
@@ -117,13 +124,26 @@ $('dn').addEventListener('pointerdown',function(e){ e.preventDefault(); if(di<DA
 $('dp').addEventListener('pointerdown',function(e){ e.preventDefault(); if(di){ di--; drawD(); } });
 /* stories */
 var ti=0,pi=0;
-DATA.t.forEach(function(s,i){ var c=document.createElement('div'); c.className='card'; c.style.borderColor='#d0bfff'; c.style.color='#5f3dc4'; c.innerHTML='<span class="e">'+s[0]+'</span><span style="font-size:clamp(16px,4.6vw,22px)">'+s[1]+'</span>'; c.addEventListener('pointerdown',function(){ ti=i; pi=-1; drawS(); go('story'); }); $('tl').appendChild(c); });
+DATA.t.forEach(function(s,i){ var c=document.createElement('div'); c.className='card'; c.style.borderColor='#d0bfff'; c.style.color='#5f3dc4'; c.innerHTML='<span class="e">'+s[0]+'</span><span style="font-size:clamp(16px,4.6vw,22px)">'+s[1]+'</span>'; c.addEventListener('pointerdown',function(){ ti=i; pi=-1; stAll=0; drawS(); go('story'); stPlay(i); }); $('tl').appendChild(c); });
 function drawS(){ var s=DATA.t[ti], n=s[2].length, h; 
   if(pi<0) h='<div class="e">'+s[0]+'</div><div class="t">قصة '+s[1]+'</div>'; else h='<div class="e">'+s[2][pi][0]+'</div><div class="t">'+s[2][pi][1]+'</div>';
   $('sbox').innerHTML=h; var d=''; for(var i=-1;i<n;i++) d+=(i===pi?'<b>●</b>':'○'); $('sd').innerHTML=d;
   $('tp').style.visibility=pi>=0?'visible':'hidden'; $('tn').textContent=pi<n-1?'التالي ⬅️':'⭐ برافو'; }
 $('tn').addEventListener('pointerdown',function(e){ e.preventDefault(); var n=DATA.t[ti][2].length; if(pi<n-1){ pi++; drawS(); } else { var r=e.target.getBoundingClientRect(); addStar(r.left+r.width/2,r.top); back(); } });
 $('tp').addEventListener('pointerdown',function(e){ e.preventDefault(); if(pi>=0){ pi--; drawS(); } });
+var stAu=new Audio(); stAu.preload='none'; stAu.volume=1;
+var ST_SRC=['st-nuuh.mp3','st-ibrahim.mp3','st-yusuf.mp3','st-yunus.mp3','st-musa.mp3'];
+var stMode=0, stAll=0;
+function stBtn(){ var b=$('sp'); if(!b) return; if(stMode){ b.textContent='⏹️ وقف'; b.className='btn o'; } else { b.textContent='▶️ اسمع القصة'; b.className='btn b'; } var a=$('sa'); if(a){ if(stAll&&stMode){ a.textContent='⏹️ وقف'; a.className='btn o'; } else { a.textContent='▶️ اسمعهم كلهم'; a.className='btn'; } } var pb=$('pb'); if(pb){ if(stMode) pb.classList.add('on'); else { pb.classList.remove('on'); pb.firstChild.style.width='0'; } } }
+function stStop(){ stMode=0; stAll=0; try{ stAu.pause(); }catch(e){} stAu.onended=null; stBtn(); }
+function stMeta(i){ try{ if('mediaSession' in navigator && window.MediaMetadata){ navigator.mediaSession.metadata=new MediaMetadata({title:DATA.t[i][1],artist:'تطبيق سوسو الإسلامي',album:'قصص الأنبياء'}); } }catch(e){} }
+function stPlay(i){ if(i<0||i>=ST_SRC.length) return; ti=i; if(pi<0) drawS(); stMode=1; stAu.src=ST_SRC[i]; stBtn(); stMeta(i); var p=stAu.play(); if(p&&p.catch) p.catch(function(){ stMode=0; stBtn(); }); }
+stAu.addEventListener('timeupdate',function(){ var pb=$('pb'); if(pb&&stAu.duration) pb.firstChild.style.width=(stAu.currentTime/stAu.duration*100)+'%'; });
+stAu.addEventListener('ended',function(){ var wasAll=stAll; if(wasAll&&ti<ST_SRC.length-1){ pi=-1; drawS(); stPlay(ti+1); stAll=1; stBtn(); return; } stStop(); if(wasAll){ var a=$('sa'); if(a){ var r=a.getBoundingClientRect(); addStar(r.left+r.width/2,r.top); } } });
+$('sp').addEventListener('pointerdown',function(e){ e.preventDefault(); if(stMode){ stStop(); } else { stAll=0; stPlay(ti); } });
+$('sa').addEventListener('pointerdown',function(e){ e.preventDefault(); if(stAll&&stMode){ stStop(); return; } ti=0; pi=-1; drawS(); stAll=1; go('story'); stAll=1; stPlay(0); });
+try{ if('mediaSession' in navigator){ navigator.mediaSession.setActionHandler('play',function(){ if(!stMode) stPlay(ti); }); navigator.mediaSession.setActionHandler('pause',function(){ stStop(); }); navigator.mediaSession.setActionHandler('nexttrack',function(){ if(ti<ST_SRC.length-1){ stAll=1; pi=-1; drawS(); stPlay(ti+1); } }); navigator.mediaSession.setActionHandler('previoustrack',function(){ if(ti>0){ stAll=1; pi=-1; drawS(); stPlay(ti-1); } }); } }catch(e){}
+
 var sr=$('src'),sT=null;
 sr.addEventListener('pointerdown',function(e){ e.preventDefault(); sr.classList.add('hold'); sT=setTimeout(function(){ location.href='quran-credits2.html'; },1000); });
 function sc2(){ sr.classList.remove('hold'); clearTimeout(sT); }
