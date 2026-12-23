@@ -54,7 +54,7 @@
   .grid{display:grid; grid-template-columns:1fr; gap:12px}
   @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr} }
   .card{
-    position:relative; display:block; padding:18px 18px 16px; border-radius:var(--radius);
+    position:relative; display:block; padding:18px 18px 16px 62px; border-radius:var(--radius);
     background:linear-gradient(160deg,var(--card),#0a3b36 85%);
     border:1px solid var(--line); color:var(--ink); min-height:104px;
     transition:transform .12s ease, border-color .12s ease;
@@ -63,7 +63,7 @@
   .card-date{display:block; font-size:22px; font-weight:700; letter-spacing:.2px}
   .card-sub{display:block; color:var(--muted); font-size:14px; margin-top:2px}
   .card-n{
-    position:absolute; inset-inline-start:16px; top:50%; transform:translateY(-50%);
+    position:absolute; left:16px; right:auto; top:50%; transform:translateY(-50%);
     font-size:26px; font-weight:700; color:var(--gold); opacity:.85;
   }
   .card.pending .card-n{opacity:.45; font-size:20px}
@@ -160,6 +160,7 @@
 </header>
 
 <main id="app"></main>
+<noscript><div class="wrap"><div class="empty"><b>لازم تشغّل الجافاسكريبت</b><p>الصفحة بتعرض الشغل من ملف المانيفست، ومحتاجة الجافاسكريبت شغال.</p></div></div></noscript>
 
 <div id="lightbox" aria-hidden="true">
   <button id="lb-close" aria-label="قفل">✕</button>
