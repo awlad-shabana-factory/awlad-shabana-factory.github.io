@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="شغل أولاد شبانة">
+  <rect width="512" height="512" rx="96" fill="#07322F"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#D5AD72" stroke-width="10" opacity=".55"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#D5AD72" stroke-width="4" opacity=".35"/>
+  <text x="256" y="300" text-anchor="middle" font-family="Tahoma, Segoe UI, sans-serif" font-size="150" font-weight="700" fill="#D5AD72">ش</text>
+  <text x="256" y="386" text-anchor="middle" font-family="Tahoma, Segoe UI, sans-serif" font-size="42" fill="#D5AD72" opacity=".85">شبانة</text>
+</svg>
