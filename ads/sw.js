@@ -1,6 +1,6 @@
 /* شغل أولاد شبانة — service worker
    الشل بيتخزن للأوفلاين، والمانيفست بيتجاب من النت الأول عشان أي شغل جديد يظهر. */
-var CACHE = "ads-v1";
+var CACHE = "ads-v2";
 var SHELL = ["./", "./index.html", "./manifest.json", "./app.webmanifest",
              "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
