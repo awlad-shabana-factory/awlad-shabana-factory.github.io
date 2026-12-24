@@ -215,11 +215,6 @@
      "type": "video",
      "title": "ريلز ١٥ ثانية — الغريبة الملكية",
      "src": "assets/2026-12-30/reel-ghoriba-15s.mp4"
-    },
-    {
-     "type": "video",
-     "title": "ريلز ١٥ ثانية — الغريبة الملكية",
-     "src": "ads/assets/2026-12-30/reel-ghoriba-15s.mp4"
     }
    ]
   },
@@ -286,13 +281,8 @@
     },
     {
      "type": "video",
-     "title": "ريلز ١٥ ثانية — حكاية الكحكة",
-     "src": "assets/2026-12-28/reel-kahk-15s.mp4"
-    },
-    {
-     "type": "video",
      "title": "ريلز ١٥ ثانية — كحك العيد (نسخة صورة المنتج الحقيقية)",
-     "src": "ads/assets/2026-12-28/reel-kahk-15s.mp4"
+     "src": "assets/2026-12-28/reel-kahk-15s.mp4"
     }
    ]
   }
