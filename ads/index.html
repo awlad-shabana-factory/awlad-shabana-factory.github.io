@@ -104,6 +104,8 @@
   .media{width:100%; border:0; padding:0; background:#04201e; border-radius:12px; overflow:hidden; cursor:zoom-in}
   .media img{width:100%; height:auto}
   .item video{width:100%; border-radius:12px; background:#000}
+  .label{display:inline-block; margin:10px 0 0; font-size:13px; font-weight:700; color:var(--gold);
+    background:rgba(213,173,114,.10); border:1px solid var(--line); border-radius:999px; padding:3px 12px}
   .cap{
     margin-top:12px; background:rgba(213,173,114,.07); border:1px dashed var(--line);
     border-radius:12px; padding:10px 12px;
@@ -287,6 +289,8 @@
               ' src="' + esc(it.src) + '"></video>';
     }
 
+    var lab = it.label ? '<p class="label">' + esc(it.label) + '</p>' : "";
+
     var cap = "";
     if(it.caption){
       cap = '<div class="cap"><p>' + esc(it.caption) + '</p>' +
@@ -302,7 +306,7 @@
 
     return '<article class="item">' +
              (title ? '<h3>' + esc(title) + '</h3>' : '') +
-             media + cap + dl +
+             media + lab + cap + dl +
              (it.note ? '<p class="lead" style="margin:10px 0 0">' + esc(it.note) + '</p>' : '') +
            '</article>';
   }
