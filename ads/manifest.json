@@ -18,7 +18,7 @@
      "type": "video",
      "title": "ريلز ١٥ ثانية — نواعم",
      "src": "assets/2027-01-03/reel-nawaem-15s.mp4",
-     "poster": "assets/2027-01-03/poster-poster-reel-nawaem-15s.jpg",
+     "poster": "assets/2027-01-03/poster-reel-nawaem-15s.jpg",
      "label": "نواعم بالعجوة"
     }
    ]
@@ -48,7 +48,7 @@
      "type": "video",
      "title": "ريلز ١٥ ثانية — السابليه",
      "src": "assets/2027-01-02/reel-sable-15s.mp4",
-     "poster": "assets/2027-01-02/poster-poster-reel-sable-15s.jpg",
+     "poster": "assets/2027-01-02/poster-reel-sable-15s.jpg",
      "label": "سابليه"
     }
    ]
@@ -214,7 +214,7 @@
      "type": "video",
      "title": "ريلز ١٥ ثانية — الغريبة الملكية",
      "src": "assets/2026-12-30/reel-ghoriba-15s.mp4",
-     "poster": "assets/2026-12-30/poster-poster-reel-ghoriba-15s.jpg",
+     "poster": "assets/2026-12-30/poster-reel-ghoriba-15s.jpg",
      "label": "غريبة"
     }
    ]
@@ -250,7 +250,7 @@
      "type": "video",
      "title": "ريلز ١٥ ثانية — البسكوت العادي",
      "src": "assets/2026-12-29/reel-biscuit-15s.mp4",
-     "poster": "assets/2026-12-29/poster-poster-reel-biscuit-15s.jpg",
+     "poster": "assets/2026-12-29/poster-reel-biscuit-15s.jpg",
      "label": "بسكوت عادي"
     }
    ]
@@ -286,7 +286,7 @@
      "type": "video",
      "title": "ريلز ١٥ ثانية — كحك الملبن",
      "src": "assets/2026-12-28/reel-kahk-15s.mp4",
-     "poster": "assets/2026-12-28/poster-poster-reel-kahk-15s.jpg",
+     "poster": "assets/2026-12-28/poster-reel-kahk-15s.jpg",
      "label": "كحك ملبن"
     }
    ]
