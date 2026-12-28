@@ -127,6 +127,32 @@
   .empty b{display:block; color:var(--ink); font-size:17px; margin-bottom:6px}
   .empty p{margin:0; font-size:14px}
 
+  /* معرض تصميمات المنتجات */
+  .product-link{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:15px 18px; margin:0 0 18px; border-radius:var(--radius);
+    background:linear-gradient(160deg,var(--card),#0a3b36 85%);
+    border:1px solid var(--line); color:var(--ink);
+  }
+  .product-link strong{display:block; font-size:18px; color:var(--gold)}
+  .product-link small{display:block; color:var(--muted); font-size:13px}
+  .product-link .product-link-count{color:var(--gold); font-weight:700; white-space:nowrap}
+  .product-nav{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 14px; margin:0 0 12px; scrollbar-width:thin}
+  .product-jump{font:inherit; font-size:13px; font-weight:700; white-space:nowrap; padding:7px 12px;
+    border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--gold); cursor:pointer}
+  .product-jump:active{transform:scale(.97)}
+  .product-sec{margin:0 0 28px; scroll-margin-top:76px}
+  .product-sec>h2{font-size:19px; margin:0 0 6px; color:var(--gold)}
+  .product-sec .product-sub{font-size:13px; margin:0 0 12px; color:var(--muted)}
+  .product-grid{display:grid; grid-template-columns:1fr; gap:12px}
+  @media(min-width:560px){ .product-grid{grid-template-columns:1fr 1fr} }
+  .product-card{min-width:0; padding:10px; border-radius:var(--radius); background:var(--dark2); border:1px solid var(--line)}
+  .product-head{display:flex; align-items:flex-start; gap:9px; min-height:42px; margin:0 0 9px}
+  .product-num{flex:0 0 auto; padding:2px 9px; border-radius:999px; background:var(--gold); color:var(--dark); font-size:12px; font-weight:700}
+  .product-card h3{margin:0; font-size:14px; line-height:1.5; color:var(--ink)}
+  .product-card .media img{width:100%; height:auto}
+  .product-empty{margin-top:10px}
+
   .foot{margin-top:30px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; text-align:center}
   .foot .brand{color:var(--gold); font-weight:700}
 
@@ -203,6 +229,42 @@
   var REG = [];              // عناصر الشاشة الحالية (للنسخ والتحميل)
   var TODAY = isoOf(new Date());
 
+  var PRODUCT_DESIGNS = [
+    {n:1, title:"رمضان أحلى مع أولاد شبانة", group:"ramadan"},
+    {n:2, title:"كحك العيد بطعم زمان", group:"ramadan"},
+    {n:3, title:"من أول قضمة هتعرف الفرق", group:"ramadan"},
+    {n:4, title:"ملبن وعجوة، حكاية طعم", group:"malban"},
+    {n:5, title:"عجوة غامقة، طعم أصيل", group:"ajwa"},
+    {n:6, title:"فخامة الطعم في كل كحكة", group:"ramadan"},
+    {n:7, title:"أصالة الطعم في كل كحكة", group:"ramadan"},
+    {n:8, title:"فرحة العيد تبدأ من هنا", group:"ramadan"},
+    {n:9, title:"سكر بودرة، وطعم ما يتنسيش", group:"ramadan"},
+    {n:10, title:"صينية الكحك على أصولها", group:"ramadan"},
+    {n:11, title:"ألوان رمضان، وطعم أولاد شبانة", group:"ramadan"},
+    {n:12, title:"ملبن ولا عجوة؟ الاتنين مع بعض", group:"ramadan"},
+    {n:13, title:"الكحكة البطل، من أول قضمة", group:"malban"},
+    {n:14, title:"هدية العيد من أولاد شبانة", group:"ramadan"},
+    {n:15, title:"طالعة من الفرن، سخنة وحلوة", group:"ramadan"},
+    {n:16, title:"رمضان بشكل جديد", group:"ramadan"},
+    {n:17, title:"ليالي رمضان أحلى مع الكحك", group:"ramadan"},
+    {n:18, title:"كل تفصيلة ليها طعم", group:"ramadan"},
+    {n:19, title:"لمة العيلة تبدأ بكحكة", group:"ramadan"},
+    {n:20, title:"أولاد شبانة، طعم العيد الأصلي", group:"ramadan"}
+  ];
+  var PRODUCT_SECTIONS = [
+    {id:"kahk-malban", title:"كحك بالملبن", group:"malban"},
+    {id:"kahk-ajwa", title:"كحك بالعجوة", group:"ajwa"},
+    {id:"kahk-ramadan", title:"كحك رمضان", group:"ramadan"},
+    {id:"biscuit-plain", title:"البسكوت العادي"},
+    {id:"biscuit-french", title:"البسكوت الفرنساوي"},
+    {id:"ghorayeba", title:"غريبة"},
+    {id:"petit-four-plain", title:"بيتي فور ساده"},
+    {id:"petit-four-filled", title:"بيتي فور محشي"},
+    {id:"sable", title:"سابليه"},
+    {id:"qaraqish-nawaem", title:"قراقيش ونواعم"},
+    {id:"feteer-meshalet", title:"فطير مشلتت"}
+  ];
+
   /* ---------- تحميل المانيفست ---------- */
   function loadData(){
     var url = "manifest.json?t=" + Date.now();
@@ -252,6 +314,7 @@
     var main = DATA.days.slice(0, 7);
     var rest = DATA.days.slice(7);
     var html = '<div class="wrap">';
+    html += '<a class="product-link" href="#/products"><span><strong>تصميمات المنتجات</strong><small>أقسام المنتجات وتصميمات رمضان والعيد</small></span><span class="product-link-count">' + ar(20) + ' تصميمًا</span></a>';
     html += '<p class="lead">كل يوم بشغله لوحده: تصميمات وفيديوهات وكابشنات. دوس على اليوم اللي عايزه.</p>';
 
     if(!DATA.days.length){
@@ -269,6 +332,44 @@
             (brand.phone ? ' · ' + esc(brand.phone) : '') +
             (DATA.updated ? '<br>آخر تحديث: ' + esc(DATA.updated) : '') +
             '</p>';
+    html += '</div>';
+    app.innerHTML = html;
+    REG = [];
+  }
+
+  function productCardHTML(item){
+    var num = ar(item.n < 10 ? "0" + item.n : item.n);
+    var src = "assets/kahk_" + pad(item.n) + ".jpg";
+    var label = "تصميم " + num + " · " + item.title;
+    return '<article class="product-card"><div class="product-head"><span class="product-num">' + esc("تصميم " + num) + '</span>' +
+           '<h3>' + esc(item.title) + '</h3></div>' +
+           '<button class="media img-btn" data-src="' + esc(src) + '" aria-label="تكبير ' + esc(label) + '">' +
+           '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(label) + '"></button></article>';
+  }
+
+  function renderProducts(){
+    barTitle.textContent = "تصميمات المنتجات";
+    backBtn.hidden = false;
+    var html = '<div class="wrap"><h1 class="day-h">تصميمات المنتجات</h1>' +
+               '<p class="lead">اختار القسم من القائمة. التصميمات المشتركة موجودة في قسم كحك رمضان، والأقسام التي لم تُضف صورها مكتوب عليها قريبًا.</p>' +
+               '<nav class="product-nav" aria-label="أقسام المنتجات">';
+    PRODUCT_SECTIONS.forEach(function(section){
+      html += '<button type="button" class="product-jump" data-target="' + esc(section.id) + '">' + esc(section.title) + '</button>';
+    });
+    html += '</nav>';
+
+    PRODUCT_SECTIONS.forEach(function(section){
+      var items = section.group ? PRODUCT_DESIGNS.filter(function(item){ return item.group === section.group; }) : [];
+      html += '<section class="product-sec" id="' + esc(section.id) + '"><h2>' + esc(section.title) + '</h2>';
+      if(items.length){
+        html += '<p class="product-sub">' + ar(items.length) + ' تصميم</p><div class="product-grid">';
+        items.forEach(function(item){ html += productCardHTML(item); });
+        html += '</div>';
+      } else {
+        html += '<div class="empty product-empty"><b>قريبًا</b><p>صور تصميمات قسم ' + esc(section.title) + ' هتضاف هنا.</p></div>';
+      }
+      html += '</section>';
+    });
     html += '</div>';
     app.innerHTML = html;
     REG = [];
@@ -347,6 +448,8 @@
       var day = null;
       for(var i=0;i<DATA.days.length;i++){ if(DATA.days[i].date === m[1]){ day = DATA.days[i]; break; } }
       renderDay(day || {date:m[1], items:[]});
+    } else if(hash === "#/products"){
+      renderProducts();
     } else {
       renderHome();
     }
@@ -399,6 +502,13 @@
   }
 
   app.addEventListener("click", function(e){
+    var jump = e.target.closest(".product-jump");
+    if(jump){
+      var section = document.getElementById(jump.getAttribute("data-target"));
+      if(section) section.scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
+
     var copyBtn = e.target.closest(".copy");
     if(copyBtn){
       var it = REG[+copyBtn.getAttribute("data-i")];
