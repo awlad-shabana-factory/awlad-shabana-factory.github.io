@@ -1,7 +1,9 @@
 /* شغل أولاد شبانة — service worker
-   الشل بيتخزن للأوفلاين، والمانيفست بيتجاب من النت الأول عشان أي شغل جديد يظهر. */
-var CACHE = "ads-v2";
-var SHELL = ["./", "./index.html", "./manifest.json", "./app.webmanifest",
+   الشل بيتخزن للأوفلاين، والملفات الأساسية بتتجاب من النت الأول عشان أي تحديث يظهر. */
+var CACHE = "ads-v3";
+var SHELL = ["./", "./index.html", "./app.css", "./app.js", "./config.js",
+             "./vendor/cairo.css", "./vendor/supabase.js",
+             "./manifest.json", "./app.webmanifest",
              "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function(e){
@@ -22,7 +24,7 @@ self.addEventListener("activate", function(e){
 
 function isFresh(req, url){
   if(req.mode === "navigate") return true;
-  return /\/manifest\.json$/.test(url.pathname) || /\/index\.html$/.test(url.pathname);
+  return /\/(manifest\.json|index\.html|app\.js|app\.css|config\.js|sw\.js)$/.test(url.pathname);
 }
 
 self.addEventListener("fetch", function(e){
