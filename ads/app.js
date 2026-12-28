@@ -256,9 +256,11 @@
     var h = '<article class="post" data-id="' + p.id + '"><div class="top">' +
       '<div class="thumb" data-act="zoomAsset" data-id="' + (a ? a.id : "") + '">' + (a ? '<img loading="lazy" src="' + esc(thumb(a)) + '" alt="">' : "") + "</div>" +
       '<div style="flex:1;min-width:0"><h3>' + esc(p.title || "منشور") + '</h3><div style="margin-top:4px"><span class="chip ' + st.c + '">' + st.t + "</span></div></div></div>";
-    var capTxt = (p.caption || "").trim();
-    if (capTxt) h += '<div class="caption" id="cap-' + p.id + '">' + esc(capTxt) + "</div>";
+    var capTxt = (p.caption || "").replace(/[\s\u200f\u200e]+$/, "");
+    var isLong = capTxt.length > 150;
+    if (capTxt) h += '<div class="caption' + (isLong ? " clamp" : "") + '" id="cap-' + p.id + '">' + esc(capTxt) + "</div>";
     h += '<div class="row">' +
+      (isLong ? '<button class="btn sm" data-act="moreCap" data-id="' + p.id + '">اقرأ المزيد</button>' : "") +
       (p.caption ? '<button class="btn sm" data-act="copyCap" data-id="' + p.id + '">📋 نسخ الكابشن</button>' : "") +
       (a ? '<button class="btn sm" data-act="download" data-id="' + a.id + '">⬇ الملف</button>' : "") +
       (a ? '<button class="btn sm" data-act="zoomAsset" data-id="' + a.id + '">🔍 تكبير</button>' : "") +
@@ -588,6 +590,14 @@
     if (act === "zoomAsset") { if (id) zoom(id); return; }
     if (act === "download") { var a = byId(state.assets, id); if (a) download(a); return; }
     if (act === "copyCap") { copyCap(id); return; }
+    if (act === "moreCap") {
+      var capEl = document.getElementById("cap-" + id);
+      if (capEl) {
+        var open = capEl.classList.toggle("clamp");
+        el.textContent = open ? "اقرأ المزيد" : "أقل";
+      }
+      return;
+    }
   });
 
   /* ---------- البدء ---------- */
