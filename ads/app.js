@@ -134,6 +134,7 @@
     if (h.indexOf("/c/") === 0) return viewCampaign(h.slice(3));
     if (h === "/notifications") return viewNotifications();
     if (h === "/designs") return viewDesigns();
+    if (h === "/archive") return viewArchive();
     return viewHome();
   }
   window.addEventListener("hashchange", function () { window.scrollTo(0, 0); render(); });
@@ -227,7 +228,7 @@
   var LIBF = { type: "", product: "", from: "", to: "" };
   function viewGallery() {
     var q = (searchInput.value || "").trim().toLowerCase();
-    var list = liveAssets();
+    var list = liveAssets().filter(function (a) { return !isArchived(a); });
     if (LIBF.type) list = list.filter(function (a) { return a.kind === LIBF.type; });
     if (LIBF.product) list = list.filter(function (a) { return a.product_id === LIBF.product; });
     if (LIBF.from) list = list.filter(function (a) { return (a.created_at || "").slice(0, 10) >= LIBF.from; });
@@ -294,9 +295,9 @@
     var h = '<article class="asset' + (sel ? " selected" : "") + '" data-id="' + a.id + '">';
     if (state.admin && state.pickMode) h += '<div class="pick" data-act="toggleSel" data-id="' + a.id + '">' + (sel ? "✓" : "") + "</div>";
     h += '<div class="media" data-act="zoom" data-id="' + a.id + '">' +
-      (a.kind === "video"
+      (a.kind === "video" && !a.thumb_url
         ? '<video src="' + esc(a.public_url) + '#t=1" preload="metadata" muted playsinline></video><span class="vid">▶</span>'
-        : '<img loading="lazy" decoding="async" src="' + esc(thumb(a)) + '" alt="' + esc(a.title || "") + '">') + "</div>";
+        : '<img loading="lazy" decoding="async" src="' + esc(thumb(a)) + '" alt="' + esc(a.title || "") + '">' + (a.kind === "video" ? '<span class="vid">▶</span>' : "")) + "</div>";
     if (state.admin && !state.pickMode) {
       h += '<div class="tools"><button data-act="assetMenu" data-id="' + a.id + '" aria-label="خيارات">⋯</button>' +
         '<button data-act="askDelete" data-id="' + a.id + '" aria-label="حذف">🗑</button></div>';
@@ -323,7 +324,9 @@
     if (state.admin && state.pickPosts) h += '<label class="postpick"><input type="checkbox" data-act="togglePostSel" data-id="' + p.id + '"' + (state.postSel[p.id] ? " checked" : "") + '> اختيار</label>';
     if (a) {
       h += '<div class="pmedia" data-act="zoomAsset" data-id="' + a.id + '">' +
-        '<img loading="lazy" decoding="async" src="' + esc(a.thumb_url || a.public_url) + '" alt="">' +
+        (a.kind === "video" && !a.thumb_url
+          ? '<video src="' + esc(a.public_url) + '#t=1" preload="metadata" muted playsinline></video>'
+          : '<img loading="lazy" decoding="async" src="' + esc(a.thumb_url || a.public_url) + '" alt="">') +
         (a.kind === "video" ? '<span class="play">▶</span>' : "") + "</div>";
     }
     h += '<div class="pbody"><div class="phead"><h3>' + esc(p.title || "منشور") + "</h3>" + statusChip(p.status) + "</div>";
@@ -343,6 +346,7 @@
     if (state.admin && a) h += '<button class="btn sm' + (a.is_favorite ? " primary" : "") + '" data-act="toggleFav" data-id="' + a.id + '">' + (a.is_favorite ? "★ مفضلة" : "☆ مفضلة") + "</button>";
     if (state.admin) h += '<button class="btn sm" data-act="editCaption" data-id="' + p.id + '">✏ الكابشن</button>';
     if (state.admin) h += '<button class="btn sm" data-act="movePost" data-id="' + p.id + '">🗓 الموعد</button>';
+    if (state.admin) h += '<button class="btn sm danger" data-act="delPost" data-id="' + p.id + '">🗑 حذف</button>';
     if (a) h += '<button class="btn sm" data-act="download" data-id="' + a.id + '">⬇ الملف</button>';
     if (a) h += '<button class="btn sm" data-act="zoomAsset" data-id="' + a.id + '">' + (a.kind === "video" ? "▶ تشغيل" : "🔍 تكبير") + "</button>";
     h += "</div></div></article>";
@@ -353,7 +357,7 @@
   function setStatus(pid, st) {
     if (!state.admin) return;
     sb.from("posts").update({ status: st, updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
-      if (r.error) { toast("فشل تحديث الحالة", true); return; }
+      if (r.error) { toast("مش قادر أحدّث الحالة، جرب تاني", true); return; }
       var p = byId(state.posts, pid); if (p) p.status = st;
       toast("الحالة: " + (STATUS[st] || {}).t);
       loadAll().then(render);
@@ -390,7 +394,7 @@
       if (!txt) { toast("اكتب الملاحظة الأول", true); return; }
       var btn = this; btn.disabled = true;
       sb.from("review_notes").insert({ post_id: pid, asset_id: p.asset_id || null, note: txt, author: state.session.user.email }).then(function (r) {
-        if (r.error) { toast("فشل حفظ الملاحظة", true); return; }
+        if (r.error) { toast("مش قادر أحفظ الملاحظة، جرب تاني", true); return; }
         return sb.from("posts").update({ status: "needs_edit", updated_at: new Date().toISOString() }).eq("id", pid);
       }).then(function () {
         closeModal(); toast("اتحفظت الملاحظة والتصميم بقى «يحتاج تعديل»");
@@ -428,7 +432,7 @@
   }
   function delNote(id) {
     sb.from("review_notes").delete().eq("id", id).then(function (r) {
-      if (r.error) { toast("فشل الحذف", true); return; }
+      if (r.error) { toast("مش قادر أحذف، جرب تاني", true); return; }
       toast("اتمسحت"); loadAll().then(render);
     });
   }
@@ -436,7 +440,7 @@
     var a = byId(state.assets, aid); if (!a) return;
     var v = !a.is_favorite;
     sb.from("assets").update({ is_favorite: v }).eq("id", aid).then(function (r) {
-      if (r.error) { toast("فشل", true); return; }
+      if (r.error) { toast("حصلت مشكلة، جرب تاني", true); return; }
       a.is_favorite = v; toast(v ? "اتضافت للمفضلة" : "اتشالت من المفضلة"); render();
     });
   }
@@ -448,7 +452,7 @@
     document.getElementById("capSave").addEventListener("click", function () {
       var c = document.getElementById("capTxt").value, t = document.getElementById("tagTxt").value;
       sb.from("posts").update({ caption: c || null, hashtags: t || null, updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
-        if (r.error) { toast("فشل الحفظ", true); return; }
+        if (r.error) { toast("مش قادر أحفظ، جرب تاني", true); return; }
         closeModal(); toast("اتحفظ"); loadAll().then(render);
       });
     });
@@ -531,15 +535,31 @@
   /* ---------- سلة المهملات ---------- */
   function viewTrash() {
     if (!state.admin) { app.innerHTML = '<div class="empty"><b>سلة المهملات للإدارة</b><a class="btn sm" href="#/login">دخول</a></div>'; return; }
-    var list = state.assets.filter(function (a) { return !!a.deleted_at; });
-    var html = '<div class="page-head"><div class="grow"><h1>سلة المهملات</h1><p>' + ar(list.length) + " ملف محذوف</p></div></div>";
-    if (!list.length) { app.innerHTML = html + '<div class="empty"><b>السلة فاضية</b>أي صورة تحذفها هتظهر هنا وتقدر ترجعها.</div>'; return; }
-    html += '<div class="grid assets">' + list.map(function (a) {
-      return '<article class="asset" data-id="' + a.id + '">' +
-        '<div class="media"><img loading="lazy" src="' + esc(thumb(a)) + '" alt=""><span class="vid" style="background:rgba(0,0,0,.45)">🗑</span></div>' +
-        '<div class="cap"><b>' + esc(a.title || a.original_name || "") + "</b></div>" +
-        '<div style="padding:0 9px 10px"><button class="btn sm primary" data-act="restore" data-id="' + a.id + '">↩ استرجاع</button></div></article>';
-    }).join("") + "</div>";
+    var assets = state.assets.filter(function (a) { return !!a.deleted_at; });
+    var posts = state.posts.filter(function (p) { return !!p.deleted_at; });
+    var html = '<div class="page-head"><div class="grow"><h1>سلة المهملات</h1><p>' + ar(assets.length + posts.length) + " عنصر محذوف</p></div></div>";
+    if (!assets.length && !posts.length) {
+      app.innerHTML = html + '<div class="empty"><b>السلة فاضية</b>أي صورة أو منشور تحذفه هيظهر هنا وتقدر ترجعه.</div>';
+      return;
+    }
+    if (posts.length) {
+      html += '<div class="section-title">منشورات محذوفة <span>' + ar(posts.length) + "</span></div>";
+      html += posts.map(function (p) {
+        return '<div class="post"><div class="pbody"><div class="phead"><h3>' + esc(p.title || "منشور") + "</h3><span class=\"chip no\">محذوف</span></div>" +
+          '<div class="pmeta">' + esc(p.day || "") + "</div>" +
+          '<div class="row"><button class="btn sm primary" data-act="restorePost" data-id="' + p.id + '">↩ استرجاع</button>' +
+          '<button class="btn sm danger" data-act="purgePost" data-id="' + p.id + '">حذف نهائي</button></div></div></div>';
+      }).join("");
+    }
+    if (assets.length) {
+      html += '<div class="section-title">صور وفيديوهات محذوفة <span>' + ar(assets.length) + "</span></div>";
+      html += '<div class="grid assets">' + assets.map(function (a) {
+        return '<article class="asset" data-id="' + a.id + '">' +
+          '<div class="media"><img loading="lazy" src="' + esc(thumb(a)) + '" alt=""><span class="vid" style="background:rgba(0,0,0,.45)">🗑</span></div>' +
+          '<div class="cap"><b>' + esc(a.title || a.original_name || "") + "</b></div>" +
+          '<div style="padding:0 9px 10px"><button class="btn sm primary" data-act="restore" data-id="' + a.id + '">↩ استرجاع</button></div></article>';
+      }).join("") + "</div>";
+    }
     app.innerHTML = html;
   }
 
@@ -672,14 +692,19 @@
         if (note) note.textContent = "بيرفع " + ar(i + 1) + " من " + ar(files.length) + "…";
         return uploadOne(f, function (p) { if (bar) bar.style.width = Math.round(p * 100) + "%"; }).then(function (r) {
           if (bar) bar.style.width = "100%";
+          return makeThumb(f).then(function (blob) {
+            if (!blob) return r.url;
+            return uploadBlob(blob, thumbPathFor(r.path), blob.type || "image/webp").catch(function () { return r.url; });
+          }).then(function (thumbUrl) {
           return sb.from("assets").insert({
             product_id: pid || null, kind: (/^video\//.test(f.type) ? "video" : "image"), storage_path: r.path, public_url: r.url,
-            thumb_url: r.url, title: f.name.replace(/\.[a-z0-9]+$/i, ""), original_name: f.name,
+            thumb_url: thumbUrl, title: f.name.replace(/\.[a-z0-9]+$/i, ""), original_name: f.name,
             mime_type: f.type, size_bytes: f.size, source: "upload"
           }).then(function (res) {
             if (res.error) throw res.error;
             done++;
             if (pv) { var ok = document.createElement("div"); ok.className = "ok"; ok.textContent = "✓"; pv.appendChild(ok); }
+          });
           });
         }).catch(function (e) { failed++; if (note) note.textContent = e.message; });
       });
@@ -706,7 +731,7 @@
     document.getElementById("okDel").addEventListener("click", function () {
       var btn = this; btn.disabled = true; btn.textContent = "بيحذف…";
       sb.from("assets").update({ deleted_at: new Date().toISOString(), deleted_by: state.session.user.id }).in("id", ids).then(function (r) {
-        if (r.error) { toast("فشل الحذف: " + r.error.message, true); return; }
+        if (r.error) { toast("مش قادر أحذف، جرب تاني", true); return; }
         state.sel = {}; closeModal();
         toast("تم الحذف — تقدر ترجعه من سلة المهملات");
         loadAll().then(render);
@@ -715,7 +740,7 @@
   }
   function restore(id) {
     sb.from("assets").update({ deleted_at: null, deleted_by: null }).eq("id", id).then(function (r) {
-      if (r.error) { toast("فشل الاسترجاع", true); return; }
+      if (r.error) { toast("مش قادر أرجّع، جرب تاني", true); return; }
       toast("تم استرجاع الصورة"); loadAll().then(render);
     });
   }
@@ -738,14 +763,14 @@
       var t = document.getElementById("edTitle").value.trim();
       var pid = document.getElementById("edProd").value || null;
       sb.from("assets").update({ title: t || null, product_id: pid }).eq("id", id).then(function (r) {
-        if (r.error) { toast("فشل الحفظ", true); return; }
+        if (r.error) { toast("مش قادر أحفظ، جرب تاني", true); return; }
         closeModal(); toast("تم الحفظ"); loadAll().then(render);
       });
     });
     document.getElementById("edCover").addEventListener("click", function () {
       if (!a.product_id) { toast("اختار التصنيف الأول واحفظ", true); return; }
       sb.from("products").update({ cover_asset_id: a.id }).eq("id", a.product_id).then(function (r) {
-        if (r.error) { toast("فشل", true); return; }
+        if (r.error) { toast("حصلت مشكلة، جرب تاني", true); return; }
         closeModal(); toast("بقت غلاف التصنيف"); loadAll().then(render);
       });
     });
@@ -766,7 +791,7 @@
       var slug = "p-" + Date.now().toString(36);
       var order = (state.products.length ? Math.max.apply(null, state.products.map(function (p) { return p.sort_order || 0; })) : 0) + 10;
       sb.from("products").insert({ slug: slug, name_ar: name, sort_order: order }).then(function (r) {
-        if (r.error) { toast("فشل: " + r.error.message, true); return; }
+        if (r.error) { toast("مش قادر أضيف التصنيف، جرب تاني", true); return; }
         closeModal(); toast("تمت الإضافة"); loadAll().then(render);
       });
     });
@@ -779,7 +804,7 @@
       var name = document.getElementById("epName").value.trim();
       if (!name) return;
       sb.from("products").update({ name_ar: name }).eq("id", pid).then(function (r) {
-        if (r.error) { toast("فشل", true); return; }
+        if (r.error) { toast("حصلت مشكلة، جرب تاني", true); return; }
         closeModal(); toast("تم الحفظ"); loadAll().then(render);
       });
     });
@@ -840,6 +865,9 @@
     if (act === "toggleFav") { toggleFav(id); return; }
     if (act === "editCaption") { editCaption(id); return; }
     if (act === "delNote") { delNote(id); return; }
+    if (act === "delPost") { delPost(id); return; }
+    if (act === "restorePost") { restorePost(id); return; }
+    if (act === "purgePost") { purgePost(id); return; }
     if (act === "dayFilter") { DAYF[el.getAttribute("data-k")] = el.getAttribute("data-v"); render(); return; }
     if (act === "dayReset") { DAYF = { type: "", status: "", from: "", to: "" }; render(); return; }
     if (act === "calView") { CAL.view = el.getAttribute("data-v"); render(); return; }
@@ -952,7 +980,7 @@
       var d = document.getElementById("mvDay").value, t = document.getElementById("mvTime").value || "12:00";
       if (!d) { toast("اختار التاريخ", true); return; }
       sb.from("posts").update({ day: d, scheduled_at: d + "T" + t + ":00+02:00", updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
-        if (r.error) { toast("فشل الحفظ", true); return; }
+        if (r.error) { toast("مش قادر أحفظ، جرب تاني", true); return; }
         closeModal(); toast("اتغيّر الموعد"); loadAll().then(render);
       });
     });
@@ -967,7 +995,7 @@
       var d = document.getElementById("bmDay").value, t = document.getElementById("bmTime").value || "12:00";
       if (!d) { toast("اختار التاريخ", true); return; }
       sb.from("posts").update({ day: d, scheduled_at: d + "T" + t + ":00+02:00", updated_at: new Date().toISOString() }).in("id", ids).then(function (r) {
-        if (r.error) { toast("فشل النقل", true); return; }
+        if (r.error) { toast("مش قادر أنقل، جرب تاني", true); return; }
         state.postSel = {}; state.pickPosts = false; closeModal();
         toast("اتنقل " + ar(ids.length) + " منشور"); loadAll().then(render);
       });
@@ -1008,7 +1036,7 @@
         starts_on: document.getElementById("cpFrom").value || null,
         ends_on: document.getElementById("cpTo").value || null
       }).then(function (r) {
-        if (r.error) { toast("فشل الإنشاء", true); return; }
+        if (r.error) { toast("مش قادر أعمل الحملة، جرب تاني", true); return; }
         closeModal(); toast("اتعملت الحملة"); loadAll().then(render);
       });
     });
@@ -1042,7 +1070,7 @@
       var ids = Array.prototype.slice.call(modalRoot.querySelectorAll(".picklist input:checked")).map(function (i) { return i.value; });
       if (!ids.length) { toast("اختار منشور واحد على الأقل", true); return; }
       sb.from("posts").update({ campaign_id: cid }).in("id", ids).then(function (r) {
-        if (r.error) { toast("فشل", true); return; }
+        if (r.error) { toast("حصلت مشكلة، جرب تاني", true); return; }
         closeModal(); toast("اتضم " + ar(ids.length) + " منشور"); loadAll().then(render);
       });
     });
@@ -1116,23 +1144,130 @@
     toast("بيستبدل الصورة…");
     uploadOne(f, function () {}).then(function (r) {
       var oldPath = a.storage_path;
+      return makeThumb(f).then(function (blob) {
+        if (!blob) return r.url;
+        return uploadBlob(blob, thumbPathFor(r.path), blob.type || "image/webp").catch(function () { return r.url; });
+      }).then(function (thumbUrl) {
       return sb.from("assets").update({
-        storage_path: r.path, public_url: r.url, thumb_url: r.url, size_bytes: f.size,
+        storage_path: r.path, public_url: r.url, thumb_url: thumbUrl, size_bytes: f.size,
         mime_type: f.type, original_name: f.name
       }).eq("id", a.id).then(function (res) {
         if (res.error) throw res.error;
         if (oldPath) {
           sb.storage.from(CFG.bucket).remove([oldPath]).catch(function () {});
         }
-        toast("اتستبدلت الصورة — نفس المكان والبيانات");
+        toast("اتستبدلت — نفس المكان والبيانات");
         return loadAll().then(render);
       });
-    }).catch(function (e) { toast(e.message || "فشل الاستبدال", true); });
+      });
+    }).catch(function (e) { toast("مش قادر أستبدل الملف، جرب تاني", true); });
   });
+
+
+  /* ---------- الصور المصغرة ---------- */
+  function makeThumb(file) {
+    return new Promise(function (resolve) {
+      try {
+        if (/^image\//.test(file.type)) {
+          var img = new Image();
+          img.onload = function () {
+            var w = Math.min(520, img.naturalWidth || 520);
+            var h = Math.round((img.naturalHeight || 520) * (w / (img.naturalWidth || 520)));
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            c.toBlob(function (b) { resolve(b); }, "image/webp", 0.72);
+          };
+          img.onerror = function () { resolve(null); };
+          img.src = URL.createObjectURL(file);
+        } else if (/^video\//.test(file.type)) {
+          var v = document.createElement("video");
+          v.preload = "metadata"; v.muted = true; v.playsInline = true;
+          var done = false;
+          v.onloadeddata = function () { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch (e) {} };
+          v.onseeked = function () {
+            if (done) return; done = true;
+            var vw = v.videoWidth || 390, vh = v.videoHeight || 700;
+            var w = Math.min(520, vw), h = Math.round(vh * (w / vw));
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            c.getContext("2d").drawImage(v, 0, 0, w, h);
+            c.toBlob(function (b) { resolve(b); }, "image/jpeg", 0.8);
+          };
+          v.onerror = function () { resolve(null); };
+          setTimeout(function () { if (!done) { done = true; resolve(null); } }, 8000);
+          v.src = URL.createObjectURL(file);
+        } else resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  function uploadBlob(blob, path, mime) {
+    return new Promise(function (resolve, reject) {
+      var token = state.session && state.session.access_token;
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", CFG.supabaseUrl + "/storage/v1/object/" + CFG.bucket + "/" + path);
+      xhr.setRequestHeader("Authorization", "Bearer " + token);
+      xhr.setRequestHeader("apikey", CFG.supabaseAnonKey);
+      xhr.setRequestHeader("Content-Type", mime);
+      xhr.setRequestHeader("x-upsert", "true");
+      xhr.onload = function () { (xhr.status >= 200 && xhr.status < 300) ? resolve(CFG.supabaseUrl + "/storage/v1/object/public/" + CFG.bucket + "/" + path) : reject(new Error("thumb " + xhr.status)); };
+      xhr.onerror = function () { reject(new Error("thumb")); };
+      xhr.send(blob);
+    });
+  }
+  function thumbPathFor(filePath) { return "thumbs/" + filePath.replace(/^uploads\//, "u/").replace(/\.[a-z0-9]+$/i, "") + ".webp"; }
+
+  /* ---------- سلة مهملات المنشورات + الأرشيف ---------- */
+  function archiveCutoff() {
+    var d = new Date(); d.setDate(d.getDate() - 60);
+    return isoOf(d);
+  }
+  function assetDate(a) {
+    var d = null;
+    for (var i = 0; i < state.posts.length; i++) {
+      var p = state.posts[i];
+      if (p.asset_id === a.id && p.day && (!d || p.day > d)) d = p.day;
+    }
+    return d || (a.created_at || "").slice(0, 10);
+  }
+  function isArchived(a) { return assetDate(a) < archiveCutoff(); }
+  function viewArchive() {
+    var list = liveAssets().filter(isArchived);
+    var html = '<div class="page-head"><div class="grow"><h1>الأرشيف</h1><p>' + ar(list.length) + " ملف أقدم من ٦٠ يوم</p></div>" +
+      '<a class="btn sm" href="#/gallery">المكتبة</a></div>';
+    html += list.length ? '<div class="grid assets">' + list.map(assetCard).join("") + "</div>"
+      : '<div class="empty"><b>الأرشيف فاضي</b>أي محتوى أقدم من ٦٠ يوم بينتقل هنا تلقائيًا، ويرجع للمكتبة في أي وقت.</div>';
+    app.innerHTML = html;
+  }
+  function delPost(pid) {
+    var p = byId(state.posts, pid); if (!p) return;
+    modal("<h3>حذف المنشور</h3><p>" + esc(p.title || "") + "</p><p>هينتقل لسلة المهملات وتقدر ترجعه.</p>" +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn danger" id="dpOk">🗑 حذف</button></div>');
+    document.getElementById("dpOk").addEventListener("click", function () {
+      sb.from("posts").update({ deleted_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
+        if (r.error) { toast("مش قادر أحذف المنشور، جرب تاني", true); return; }
+        closeModal(); toast("المنشور في سلة المهملات"); loadAll().then(render);
+      });
+    });
+  }
+  function restorePost(pid) {
+    sb.from("posts").update({ deleted_at: null }).eq("id", pid).then(function (r) {
+      if (r.error) { toast("مش قادر أرجّع المنشور، جرب تاني", true); return; }
+      toast("رجعت المنشور"); loadAll().then(render);
+    });
+  }
+  function purgePost(pid) {
+    modal("<h3>حذف نهائي</h3><p>المنشور هيتشال من قاعدة البيانات نهائي ومش هينفع ترجعه.</p>" +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn danger" id="ppOk">حذف نهائي</button></div>');
+    document.getElementById("ppOk").addEventListener("click", function () {
+      sb.from("posts").delete().eq("id", pid).then(function (r) {
+        if (r.error) { toast("مش قادر أحذف نهائي، جرب تاني", true); return; }
+        closeModal(); toast("اتشال نهائي"); loadAll().then(render);
+      });
+    });
+  }
 
   /* ---------- البدء ---------- */
   loadAll().then(render).catch(function (e) {
-    app.innerHTML = '<div class="empty"><b>مشكلة في تحميل البيانات</b>' + esc(e.message || "") + '<br><button class="btn sm" onclick="location.reload()">إعادة المحاولة</button></div>';
+    app.innerHTML = '<div class="empty"><b>مش قادر أحمّل البيانات</b>اتأكد من النت وجرب تاني.<br><button class="btn sm" onclick="location.reload()">إعادة المحاولة</button></div>';
   });
   render();
 })();
