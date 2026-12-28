@@ -256,7 +256,8 @@
     var h = '<article class="post" data-id="' + p.id + '"><div class="top">' +
       '<div class="thumb" data-act="zoomAsset" data-id="' + (a ? a.id : "") + '">' + (a ? '<img loading="lazy" src="' + esc(thumb(a)) + '" alt="">' : "") + "</div>" +
       '<div style="flex:1;min-width:0"><h3>' + esc(p.title || "منشور") + '</h3><div style="margin-top:4px"><span class="chip ' + st.c + '">' + st.t + "</span></div></div></div>";
-    if (p.caption) h += '<div class="caption" id="cap-' + p.id + '">' + esc(p.caption) + "</div>";
+    var capTxt = (p.caption || "").trim();
+    if (capTxt) h += '<div class="caption" id="cap-' + p.id + '">' + esc(capTxt) + "</div>";
     h += '<div class="row">' +
       (p.caption ? '<button class="btn sm" data-act="copyCap" data-id="' + p.id + '">📋 نسخ الكابشن</button>' : "") +
       (a ? '<button class="btn sm" data-act="download" data-id="' + a.id + '">⬇ الملف</button>' : "") +
