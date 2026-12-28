@@ -272,3 +272,17 @@ main{max-width:1080px; margin:0 auto; padding:14px 14px 28px}
 .skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%, transparent),var(--line));background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
 .hidden{display:none !important}
+
+/* ---------- المرحلة ٢: كارت التصميم الكامل ---------- */
+.post .pmedia{position:relative;border-radius:14px;overflow:hidden;margin-bottom:10px;background:var(--emerald-700);cursor:zoom-in}
+.post .pmedia img{width:100%;max-height:330px;object-fit:cover}
+.post .pmedia .play{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.post .pbody{min-width:0}
+.post .phead{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:2px}
+.post .phead h3{font-size:15px;font-weight:800}
+.post .pmeta{color:var(--muted);font-size:11.8px;margin-bottom:6px}
+.post .tags{color:var(--gold);font-size:11.8px;margin-top:7px;word-break:break-word}
+.btn.ok{color:#8ee0b0;border-color:rgba(142,224,176,.42)}
+.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.filterbar input[type=date]{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px}
+button.chip{cursor:pointer}

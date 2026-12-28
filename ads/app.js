@@ -15,7 +15,7 @@
     needs_edit: { t: "يحتاج تعديل", c: "no" }, ready: { t: "جاهز للنشر", c: "gold" },
     published: { t: "تم النشر", c: "ok" }
   };
-  var state = { products: [], assets: [], posts: [], session: null, admin: false, loading: true, sel: {}, pickMode: false, upload: null };
+  var state = { products: [], assets: [], posts: [], notes: [], session: null, admin: false, loading: true, sel: {}, pickMode: false, upload: null };
 
   /* ---------- أدوات ---------- */
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -45,12 +45,14 @@
     return Promise.all([
       sb.from("products").select("*").order("sort_order"),
       sb.from("assets").select("*").order("created_at", { ascending: false }),
-      sb.from("posts").select("*").order("day", { ascending: false })
+      sb.from("posts").select("*").order("day", { ascending: false }),
+      sb.from("review_notes").select("*").order("created_at", { ascending: false })
     ]).then(function (res) {
       if (res[0].error) throw res[0].error;
       state.products = res[0].data || [];
       state.assets = res[1].data || [];
       state.posts = res[2].data || [];
+      state.notes = res[3].data || [];
       state.loading = false;
     });
   }
@@ -118,6 +120,8 @@
     if (h === "/days") return viewDays();
     if (h.indexOf("/day/") === 0) return viewDay(h.slice(5));
     if (h === "/trash") return viewTrash();
+    if (h === "/favorites") return viewFavorites();
+    if (h === "/notes") return viewNotes();
     return viewHome();
   }
   window.addEventListener("hashchange", function () { window.scrollTo(0, 0); render(); });
@@ -129,7 +133,7 @@
   function render() {
     route();
     var h = location.hash.replace(/^#/, "") || "/";
-    navActive(h === "/" ? "home" : h.indexOf("/p/") === 0 || h === "/products" ? "products" : h === "/gallery" ? "gallery" : h.indexOf("/day") === 0 || h === "/days" ? "days" : "");
+    navActive(h === "/" ? "home" : h.indexOf("/p/") === 0 || h === "/products" ? "products" : h === "/gallery" ? "gallery" : h.indexOf("/day") === 0 || h === "/days" ? "days" : h === "/favorites" ? "fav" : "");
   }
 
   /* ---------- الرئيسية / لوحة التحكم ---------- */
@@ -250,45 +254,210 @@
     return h;
   }
 
-  function postCard(p, compact) {
+  function statusChip(s) { var st = STATUS[s] || STATUS.new; return '<span class="chip ' + st.c + '">' + st.t + "</span>"; }
+
+  function postCard(p) {
     var a = p.asset_id ? byId(state.assets, p.asset_id) : null;
-    var st = STATUS[p.status] || STATUS.new;
-    var h = '<article class="post" data-id="' + p.id + '"><div class="top">' +
-      '<div class="thumb" data-act="zoomAsset" data-id="' + (a ? a.id : "") + '">' + (a ? '<img loading="lazy" src="' + esc(thumb(a)) + '" alt="">' : "") + "</div>" +
-      '<div style="flex:1;min-width:0"><h3>' + esc(p.title || "منشور") + '</h3><div style="margin-top:4px"><span class="chip ' + st.c + '">' + st.t + "</span></div></div></div>";
+    var prod = p.product_id ? byId(state.products, p.product_id) : (a && a.product_id ? byId(state.products, a.product_id) : null);
     var capTxt = (p.caption || "").replace(/[\s\u200f\u200e]+$/, "");
+    var tags = (p.hashtags || "").replace(/[\s\u200f\u200e]+$/, "");
     var isLong = capTxt.length > 150;
+    var meta = [];
+    if (prod) meta.push(prod.name_ar);
+    if (p.campaign) meta.push(p.campaign);
+    if (p.created_at) meta.push("أُضيف " + fmtShort(p.created_at.slice(0, 10)));
+    if (p.scheduled_at) meta.push("النشر " + fmtShort(p.scheduled_at.slice(0, 10)));
+    var h = '<article class="post" data-id="' + p.id + '">';
+    if (a) {
+      h += '<div class="pmedia" data-act="zoomAsset" data-id="' + a.id + '">' +
+        '<img loading="lazy" decoding="async" src="' + esc(a.thumb_url || a.public_url) + '" alt="">' +
+        (a.kind === "video" ? '<span class="play">▶</span>' : "") + "</div>";
+    }
+    h += '<div class="pbody"><div class="phead"><h3>' + esc(p.title || "منشور") + "</h3>" + statusChip(p.status) + "</div>";
+    if (meta.length) h += '<div class="pmeta">' + esc(meta.join(" · ")) + "</div>";
     if (capTxt) h += '<div class="caption' + (isLong ? " clamp" : "") + '" id="cap-' + p.id + '">' + esc(capTxt) + "</div>";
-    h += '<div class="row">' +
-      (isLong ? '<button class="btn sm" data-act="moreCap" data-id="' + p.id + '">اقرأ المزيد</button>' : "") +
-      (p.caption ? '<button class="btn sm" data-act="copyCap" data-id="' + p.id + '">📋 نسخ الكابشن</button>' : "") +
-      (a ? '<button class="btn sm" data-act="download" data-id="' + a.id + '">⬇ الملف</button>' : "") +
-      (a ? '<button class="btn sm" data-act="zoomAsset" data-id="' + a.id + '">🔍 تكبير</button>' : "") +
-      "</div></article>";
+    if (tags) h += '<div class="tags">' + esc(tags.replace(/\n/g, " ")) + "</div>";
+    h += '<div class="row">';
+    if (state.admin) {
+      h += '<button class="btn sm ok" data-act="setStatus" data-id="' + p.id + '" data-st="approved">✓ اعتماد</button>' +
+           '<button class="btn sm danger" data-act="setStatus" data-id="' + p.id + '" data-st="rejected">✕ رفض</button>' +
+           '<button class="btn sm" data-act="openNotes" data-id="' + p.id + '">✎ طلب تعديل</button>' +
+           '<button class="btn sm" data-act="setStatus" data-id="' + p.id + '" data-st="published">📤 تم النشر</button>';
+    }
+    if (isLong) h += '<button class="btn sm" data-act="moreCap" data-id="' + p.id + '">اقرأ المزيد</button>';
+    if (capTxt) h += '<button class="btn sm" data-act="copyCap" data-id="' + p.id + '">📋 الكابشن</button>';
+    if (tags) h += '<button class="btn sm" data-act="copyTags" data-id="' + p.id + '"># الهاشتاجات</button>';
+    if (state.admin && a) h += '<button class="btn sm' + (a.is_favorite ? " primary" : "") + '" data-act="toggleFav" data-id="' + a.id + '">' + (a.is_favorite ? "★ مفضلة" : "☆ مفضلة") + "</button>";
+    if (state.admin) h += '<button class="btn sm" data-act="editCaption" data-id="' + p.id + '">✏ الكابشن</button>';
+    if (a) h += '<button class="btn sm" data-act="download" data-id="' + a.id + '">⬇ الملف</button>';
+    if (a) h += '<button class="btn sm" data-act="zoomAsset" data-id="' + a.id + '">' + (a.kind === "video" ? "▶ تشغيل" : "🔍 تكبير") + "</button>";
+    h += "</div></div></article>";
     return h;
   }
 
+  /* ---------- حالات وملاحظات ---------- */
+  function setStatus(pid, st) {
+    if (!state.admin) return;
+    sb.from("posts").update({ status: st, updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
+      if (r.error) { toast("فشل تحديث الحالة", true); return; }
+      var p = byId(state.posts, pid); if (p) p.status = st;
+      toast("الحالة: " + (STATUS[st] || {}).t); render();
+    });
+  }
+  var NOTE_SUGGESTIONS = [
+    "المنتج مش شبه المنتج الأصلي",
+    "الكحكة مختلفة عن الكحكة بتاعتنا",
+    "اللوجو غير واضح",
+    "الألوان غير مناسبة",
+    "أريد تغيير الخلفية",
+    "أريد تصميمًا أكثر احترافية"
+  ];
+  function openNotes(pid) {
+    if (!state.admin) return;
+    var p = byId(state.posts, pid); if (!p) return;
+    var mine = state.notes.filter(function (n) { return n.post_id === pid; });
+    modal("<h3>طلب تعديل</h3><p>" + esc(p.title || "منشور") + "</p>" +
+      '<label>ملاحظات جاهزة (اضغط لإضافتها)</label><div class="row" style="margin-bottom:6px">' +
+      NOTE_SUGGESTIONS.map(function (s) { return '<button type="button" class="chip" data-sug="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>" +
+      '<label>ملاحظتك</label><textarea id="noteTxt" rows="4" placeholder="اكتب الملاحظة…"></textarea>' +
+      (mine.length ? '<div class="note">ملاحظات سابقة: ' + mine.map(function (n) { return "• " + esc(n.note); }).join("<br>") + "</div>" : "") +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="noteSave">حفظ الملاحظة</button></div>');
+    var ta = document.getElementById("noteTxt");
+    modalRoot.querySelectorAll("[data-sug]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = b.getAttribute("data-sug");
+        ta.value = ta.value ? ta.value + "\n" + v : v;
+        ta.focus();
+      });
+    });
+    document.getElementById("noteSave").addEventListener("click", function () {
+      var txt = (ta.value || "").trim();
+      if (!txt) { toast("اكتب الملاحظة الأول", true); return; }
+      var btn = this; btn.disabled = true;
+      sb.from("review_notes").insert({ post_id: pid, asset_id: p.asset_id || null, note: txt, author: state.session.user.email }).then(function (r) {
+        if (r.error) { toast("فشل حفظ الملاحظة", true); return; }
+        return sb.from("posts").update({ status: "needs_edit", updated_at: new Date().toISOString() }).eq("id", pid);
+      }).then(function () {
+        closeModal(); toast("اتحفظت الملاحظة والتصميم بقى «يحتاج تعديل»");
+        loadAll().then(render);
+      });
+    });
+  }
+
+  /* ---------- المفضلة وملاحظات التعديل ---------- */
+  function viewFavorites() {
+    var list = liveAssets().filter(function (a) { return a.is_favorite; });
+    var html = '<div class="page-head"><div class="grow"><h1>المفضلة</h1><p>' + ar(list.length) + " ملف</p></div></div>";
+    html += list.length ? '<div class="grid assets">' + list.map(assetCard).join("") + "</div>"
+      : '<div class="empty"><b>مفيش مفضلة لسه</b>دوس ☆ على أي تصميم يتحفظ هنا.</div>';
+    app.innerHTML = html;
+  }
+  function viewNotes() {
+    var notes = state.notes.slice().sort(function (a, b) { return (b.created_at || "") > (a.created_at || "") ? 1 : -1; });
+    var html = '<div class="page-head"><div class="grow"><h1>ملاحظات التعديل</h1><p>' + ar(notes.length) + " ملاحظة</p></div></div>";
+    if (!notes.length) { app.innerHTML = html + '<div class="empty"><b>مفيش ملاحظات</b>أي «طلب تعديل» هيتسجل هنا.</div>'; return; }
+    html += '<div class="posts">' + notes.map(function (n) {
+      var p = n.post_id ? byId(state.posts, n.post_id) : null;
+      var a = n.asset_id ? byId(state.assets, n.asset_id) : null;
+      var prod = p && p.product_id ? byId(state.products, p.product_id) : null;
+      return '<article class="post"><div class="pbody"><div class="phead"><h3>' + esc(p ? (p.title || "منشور") : "ملاحظة") + "</h3>" +
+        (p ? statusChip(p.status) : "") + "</div>" +
+        '<div class="pmeta">' + esc([prod ? prod.name_ar : "", n.author || "", (n.created_at || "").slice(0, 10)].filter(Boolean).join(" · ")) + "</div>" +
+        '<div class="caption">' + esc(n.note) + "</div>" +
+        '<div class="row">' + (p ? '<a class="btn sm" href="#/day/' + p.day + '">افتح اليوم</a>' : "") +
+        (a ? '<button class="btn sm" data-act="zoomAsset" data-id="' + a.id + '">🔍 التصميم</button>' : "") +
+        (state.admin ? '<button class="btn sm danger" data-act="delNote" data-id="' + n.id + '">حذف الملاحظة</button>' : "") +
+        "</div></div></article>";
+    }).join("") + "</div>";
+    app.innerHTML = html;
+  }
+  function delNote(id) {
+    sb.from("review_notes").delete().eq("id", id).then(function (r) {
+      if (r.error) { toast("فشل الحذف", true); return; }
+      toast("اتمسحت"); loadAll().then(render);
+    });
+  }
+  function toggleFav(aid) {
+    var a = byId(state.assets, aid); if (!a) return;
+    var v = !a.is_favorite;
+    sb.from("assets").update({ is_favorite: v }).eq("id", aid).then(function (r) {
+      if (r.error) { toast("فشل", true); return; }
+      a.is_favorite = v; toast(v ? "اتضافت للمفضلة" : "اتشالت من المفضلة"); render();
+    });
+  }
+  function editCaption(pid) {
+    var p = byId(state.posts, pid); if (!p) return;
+    modal("<h3>تعديل الكابشن</h3><label>الكابشن</label><textarea id=\"capTxt\" rows=\"6\">" + esc(p.caption || "") + "</textarea>" +
+      '<label>الهاشتاجات</label><textarea id="tagTxt" rows="2">' + esc(p.hashtags || "") + "</textarea>" +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="capSave">حفظ</button></div>');
+    document.getElementById("capSave").addEventListener("click", function () {
+      var c = document.getElementById("capTxt").value, t = document.getElementById("tagTxt").value;
+      sb.from("posts").update({ caption: c || null, hashtags: t || null, updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
+        if (r.error) { toast("فشل الحفظ", true); return; }
+        closeModal(); toast("اتحفظ"); loadAll().then(render);
+      });
+    });
+  }
+  function copyTags(pid) {
+    var p = byId(state.posts, pid); if (!p || !p.hashtags) return;
+    copyRaw(p.hashtags, "تم نسخ الهاشتاجات");
+  }
+  function copyRaw(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(msg); });
+    else { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast(msg); } catch (e) {} ta.remove(); }
+  }
+
   /* ---------- الأيام ---------- */
+  var DAYF = { type: "", status: "", from: "", to: "" };
   function viewDays() {
     var posts = livePosts();
+    if (DAYF.type) posts = posts.filter(function (p) { var a = p.asset_id ? byId(state.assets, p.asset_id) : null; return a && a.kind === DAYF.type; });
+    if (DAYF.status) posts = posts.filter(function (p) { return p.status === DAYF.status; });
+    if (DAYF.from) posts = posts.filter(function (p) { return p.day >= DAYF.from; });
+    if (DAYF.to) posts = posts.filter(function (p) { return p.day <= DAYF.to; });
     var map = {};
     posts.forEach(function (p) { (map[p.day] = map[p.day] || []).push(p); });
     var days = Object.keys(map).sort().reverse();
     var html = '<div class="page-head"><div class="grow"><h1>شغل الأيام</h1><p>' + ar(days.length) + " يوم · " + ar(posts.length) + " منشور</p></div></div>";
-    if (!days.length) { app.innerHTML = html + '<div class="empty"><b>لسه مفيش أيام</b></div>'; return; }
+    html += '<div class="filterbar">' +
+      chipBtn("الكل", "type", "", !DAYF.type) + chipBtn("تصميمات", "type", "image", DAYF.type === "image") + chipBtn("فيديو", "type", "video", DAYF.type === "video") +
+      "</div><div class=\"filterbar\">" + chipBtn("كل الحالات", "status", "", !DAYF.status) +
+      Object.keys(STATUS).map(function (k) { return chipBtn(STATUS[k].t, "status", k, DAYF.status === k); }).join("") +
+      "</div><div class=\"filterbar\">" +
+      '<input type="date" id="dayFrom" value="' + esc(DAYF.from) + '" aria-label="من تاريخ">' +
+      '<input type="date" id="dayTo" value="' + esc(DAYF.to) + '" aria-label="إلى تاريخ">' +
+      ((DAYF.type || DAYF.status || DAYF.from || DAYF.to) ? '<button class="btn sm" data-act="dayReset">✕ مسح الفلاتر</button>' : "") +
+      "</div>";
+    if (!days.length) { app.innerHTML = html + '<div class="empty"><b>مفيش نتائج</b>جرب تشيل الفلاتر.</div>'; bindDayDates(); return; }
     html += '<div class="grid" style="grid-template-columns:1fr">' + days.map(function (d) {
       var list = map[d];
       var first = null;
       for (var i = 0; i < list.length && !first; i++) if (list[i].asset_id) first = byId(state.assets, list[i].asset_id);
-      var imgs = list.filter(function (p) { var a = p.asset_id ? byId(state.assets, p.asset_id) : null; return a && a.kind === "image"; }).length;
-      var vids = list.filter(function (p) { var a = p.asset_id ? byId(state.assets, p.asset_id) : null; return a && a.kind === "video"; }).length;
+      var imgs = 0, vids = 0, st = {};
+      list.forEach(function (p) {
+        var a = p.asset_id ? byId(state.assets, p.asset_id) : null;
+        if (a && a.kind === "image") imgs++;
+        if (a && a.kind === "video") vids++;
+        st[p.status] = (st[p.status] || 0) + 1;
+      });
+      var stTxt = Object.keys(st).map(function (k) { return ar(st[k]) + " " + (STATUS[k] || STATUS.new).t; }).join(" · ");
       return '<a class="day" href="#/day/' + d + '">' +
         '<div class="thumb">' + (first ? '<img loading="lazy" src="' + esc(thumb(first)) + '" alt="">' : "") + "</div>" +
         '<div class="info"><b>' + esc(fmtDay(d)) + (d === today() ? ' <span class="chip gold">النهاردة</span>' : "") + "</b>" +
-        "<span>" + ar(imgs) + " تصميم · " + ar(vids) + " فيديو · " + ar(list.length) + " منشور</span></div>" +
+        "<span>" + ar(imgs) + " تصميم · " + ar(vids) + " فيديو · " + ar(list.length) + " منشور</span>" +
+        "<span>" + esc(stTxt) + "</span></div>" +
         '<div class="n">' + ar(list.length) + "</div></a>";
     }).join("") + "</div>";
     app.innerHTML = html;
+    bindDayDates();
+  }
+  function bindDayDates() {
+    var f = document.getElementById("dayFrom"), t = document.getElementById("dayTo");
+    if (f) f.addEventListener("change", function () { DAYF.from = this.value; render(); });
+    if (t) t.addEventListener("change", function () { DAYF.to = this.value; render(); });
+  }
+  function chipBtn(t, k, v, on) {
+    return '<button class="chip' + (on ? " gold" : "") + '" data-act="dayFilter" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(t) + "</button>";
   }
 
   function viewDay(date) {
@@ -590,6 +759,14 @@
     if (act === "zoomAsset") { if (id) zoom(id); return; }
     if (act === "download") { var a = byId(state.assets, id); if (a) download(a); return; }
     if (act === "copyCap") { copyCap(id); return; }
+    if (act === "copyTags") { copyTags(id); return; }
+    if (act === "setStatus") { setStatus(id, el.getAttribute("data-st")); return; }
+    if (act === "openNotes") { openNotes(id); return; }
+    if (act === "toggleFav") { toggleFav(id); return; }
+    if (act === "editCaption") { editCaption(id); return; }
+    if (act === "delNote") { delNote(id); return; }
+    if (act === "dayFilter") { DAYF[el.getAttribute("data-k")] = el.getAttribute("data-v"); render(); return; }
+    if (act === "dayReset") { DAYF = { type: "", status: "", from: "", to: "" }; render(); return; }
     if (act === "moreCap") {
       var capEl = document.getElementById("cap-" + id);
       if (capEl) {
