@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="شغل شبانة">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="vendor/cairo.css">
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
 <header id="topbar">
@@ -22,6 +22,7 @@
     <span class="brand-txt"><b>شغل أولاد شبانة</b><i>منصة إدارة التسويق</i></span>
   </a>
   <div class="top-actions">
+    <button id="bellBtn" class="icon-btn bell" aria-label="الإشعارات" title="الإشعارات">🔔</button>
     <button id="themeBtn" class="icon-btn" aria-label="الوضع الليلي/النهاري" title="الوضع الليلي/النهاري">◐</button>
     <button id="searchBtn" class="icon-btn" aria-label="بحث" title="بحث">⌕</button>
     <button id="authBtn" class="icon-btn auth" aria-label="الدخول">دخول</button>
@@ -46,6 +47,10 @@
   <div class="sheet-back"></div>
   <div class="sheet">
     <div class="sheet-handle"></div>
+    <a href="#/calendar">🗓 تقويم المنشورات</a>
+    <a href="#/campaigns">📣 الحملات الإعلانية</a>
+    <a href="#/designs">✨ التصميمات</a>
+    <a href="#/notifications">🔔 الإشعارات</a>
     <a href="#/favorites">⭐ المفضلة</a>
     <a href="#/notes">✎ ملاحظات التعديل</a>
     <a href="#/trash">🗑️ سلة المهملات</a>
@@ -64,6 +69,6 @@
 
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

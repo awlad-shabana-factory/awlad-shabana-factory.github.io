@@ -15,7 +15,7 @@
     needs_edit: { t: "يحتاج تعديل", c: "no" }, ready: { t: "جاهز للنشر", c: "gold" },
     published: { t: "تم النشر", c: "ok" }
   };
-  var state = { products: [], assets: [], posts: [], notes: [], session: null, admin: false, loading: true, sel: {}, pickMode: false, upload: null };
+  var state = { products: [], assets: [], posts: [], notes: [], campaigns: [], notifs: [], session: null, admin: false, loading: true, sel: {}, pickMode: false, pickPosts: false, postSel: {}, upload: null };
 
   /* ---------- أدوات ---------- */
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -46,14 +46,19 @@
       sb.from("products").select("*").order("sort_order"),
       sb.from("assets").select("*").order("created_at", { ascending: false }),
       sb.from("posts").select("*").order("day", { ascending: false }),
-      sb.from("review_notes").select("*").order("created_at", { ascending: false })
+      sb.from("review_notes").select("*").order("created_at", { ascending: false }),
+      sb.from("campaigns").select("*").order("created_at", { ascending: false }),
+      sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(200)
     ]).then(function (res) {
       if (res[0].error) throw res[0].error;
       state.products = res[0].data || [];
       state.assets = res[1].data || [];
       state.posts = res[2].data || [];
       state.notes = res[3].data || [];
+      state.campaigns = res[4].data || [];
+      state.notifs = res[5].data || [];
       state.loading = false;
+      refreshBell();
     });
   }
 
@@ -86,6 +91,8 @@
     try { t = localStorage.getItem("as_theme") || "dark"; } catch (e) {}
     setTheme(t);
   })();
+  var bell = document.getElementById("bellBtn");
+  if (bell) bell.addEventListener("click", function () { navigate("#/notifications"); });
   document.getElementById("themeBtn").addEventListener("click", function () {
     setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
   });
@@ -122,6 +129,11 @@
     if (h === "/trash") return viewTrash();
     if (h === "/favorites") return viewFavorites();
     if (h === "/notes") return viewNotes();
+    if (h === "/calendar") return viewCalendar();
+    if (h === "/campaigns") return viewCampaigns();
+    if (h.indexOf("/c/") === 0) return viewCampaign(h.slice(3));
+    if (h === "/notifications") return viewNotifications();
+    if (h === "/designs") return viewDesigns();
     return viewHome();
   }
   window.addEventListener("hashchange", function () { window.scrollTo(0, 0); render(); });
@@ -212,29 +224,67 @@
   }
 
   /* ---------- المكتبة ---------- */
+  var LIBF = { type: "", product: "", from: "", to: "" };
   function viewGallery() {
-    var q = (searchInput.value || "").trim();
-    var f = (location.hash.split("?f=")[1] || "").split("&")[0];
+    var q = (searchInput.value || "").trim().toLowerCase();
     var list = liveAssets();
-    if (f === "designs") list = list.filter(function (a) { return a.source === "legacy" || a.batch; });
-    if (f === "videos") list = list.filter(function (a) { return a.kind === "video"; });
+    if (LIBF.type) list = list.filter(function (a) { return a.kind === LIBF.type; });
+    if (LIBF.product) list = list.filter(function (a) { return a.product_id === LIBF.product; });
+    if (LIBF.from) list = list.filter(function (a) { return (a.created_at || "").slice(0, 10) >= LIBF.from; });
+    if (LIBF.to) list = list.filter(function (a) { return (a.created_at || "").slice(0, 10) <= LIBF.to; });
     if (q) list = list.filter(function (a) {
       var prod = a.product_id ? byId(state.products, a.product_id) : null;
-      return ((a.title || "") + " " + (a.original_name || "") + " " + (prod ? prod.name_ar : "")).toLowerCase().indexOf(q.toLowerCase()) >= 0;
+      return ((a.title || "") + " " + (a.original_name || "") + " " + (prod ? prod.name_ar : "")).toLowerCase().indexOf(q) >= 0;
     });
     var sel = Object.keys(state.sel).length;
     var html = '<div class="page-head"><div class="grow"><h1>مكتبة الصور</h1><p>' + ar(list.length) + " ملف</p></div>" +
-      (state.admin ? '<button class="btn primary sm" data-act="upload" data-pid="">⬆ رفع صور</button>' : "") + "</div>";
-    html += '<div class="row" style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap">' +
-      chipLink("الكل", "#/gallery", !f) + chipLink("التصميمات", "#/gallery?f=designs", f === "designs") +
-      chipLink("الفيديوهات", "#/gallery?f=videos", f === "videos") + "</div>";
+      (state.admin ? '<button class="btn primary sm" data-act="upload" data-pid="">⬆ رفع</button>' : "") + "</div>";
+    html += '<div class="filterbar">' + chipLink("التصميمات", "#/designs", false) + chipLink("الحملات", "#/campaigns", false) + "</div>";
+    html += '<div class="filterbar">' + chipBtn("الكل", "type", "", !LIBF.type) + chipBtn("صور", "type", "image", LIBF.type === "image", "libFilter") + chipBtn("فيديو", "type", "video", LIBF.type === "video", "libFilter") + "</div>";
+    html += '<div class="filterbar"><select id="libProd"><option value="">كل التصنيفات</option>' +
+      state.products.map(function (p) { return '<option value="' + p.id + '"' + (LIBF.product === p.id ? " selected" : "") + ">" + esc(p.name_ar) + "</option>"; }).join("") +
+      '</select><input type="date" id="libFrom" value="' + esc(LIBF.from) + '" aria-label="من"><input type="date" id="libTo" value="' + esc(LIBF.to) + '" aria-label="إلى">' +
+      ((LIBF.type || LIBF.product || LIBF.from || LIBF.to || q) ? '<button class="btn sm" data-act="libReset">✕ مسح</button>' : "") + "</div>";
     if (state.admin) {
-      html += '<div class="row" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">' +
-        '<button class="btn sm ' + (state.pickMode ? "primary" : "") + '" data-act="pickMode">☑ اختيار متعدد</button>' +
+      html += '<div class="filterbar"><button class="btn sm ' + (state.pickMode ? "primary" : "") + '" data-act="pickMode">☑ اختيار متعدد</button>' +
         (state.pickMode ? '<button class="btn sm danger" data-act="deleteSel" data-pid="">🗑 حذف المحدد (' + ar(sel) + ")</button>" : "") + "</div>";
     }
-    html += list.length ? '<div class="grid assets">' + list.map(assetCard).join("") + "</div>" : '<div class="empty"><b>مفيش نتائج</b></div>';
+    html += list.length ? '<div class="grid assets">' + list.map(assetCard).join("") + "</div>" : '<div class="empty"><b>مفيش نتائج</b>جرب تشيل الفلاتر.</div>';
     app.innerHTML = html;
+    var lp = document.getElementById("libProd"), lf = document.getElementById("libFrom"), lt = document.getElementById("libTo");
+    if (lp) lp.addEventListener("change", function () { LIBF.product = this.value; render(); });
+    if (lf) lf.addEventListener("change", function () { LIBF.from = this.value; render(); });
+    if (lt) lt.addEventListener("change", function () { LIBF.to = this.value; render(); });
+  }
+
+  var DESF = { status: "", product: "", campaign: "", from: "", to: "" };
+  function viewDesigns() {
+    var q = (searchInput.value || "").trim().toLowerCase();
+    var list = livePosts();
+    if (DESF.status) list = list.filter(function (p) { return p.status === DESF.status; });
+    if (DESF.product) list = list.filter(function (p) { return p.product_id === DESF.product; });
+    if (DESF.campaign) list = list.filter(function (p) { return p.campaign_id === DESF.campaign; });
+    if (DESF.from) list = list.filter(function (p) { return p.day >= DESF.from; });
+    if (DESF.to) list = list.filter(function (p) { return p.day <= DESF.to; });
+    if (q) list = list.filter(function (p) {
+      var prod = p.product_id ? byId(state.products, p.product_id) : null;
+      return ((p.title || "") + " " + (p.caption || "") + " " + (p.hashtags || "") + " " + (prod ? prod.name_ar : "")).toLowerCase().indexOf(q) >= 0;
+    });
+    var html = '<div class="page-head"><div class="grow"><h1>التصميمات</h1><p>' + ar(list.length) + " تصميم/منشور</p></div>" +
+      '<a class="btn sm" href="#/gallery">المكتبة</a></div>';
+    html += '<div class="filterbar">' + chipBtn("كل الحالات", "status", "", !DESF.status, "desFilter") +
+      Object.keys(STATUS).map(function (k) { return '<button class="chip' + (DESF.status === k ? " gold" : "") + '" data-act="desFilter" data-k="status" data-v="' + k + '">' + STATUS[k].t + "</button>"; }).join("") + "</div>";
+    html += '<div class="filterbar"><select id="desProd"><option value="">كل التصنيفات</option>' +
+      state.products.map(function (p) { return '<option value="' + p.id + '"' + (DESF.product === p.id ? " selected" : "") + ">" + esc(p.name_ar) + "</option>"; }).join("") +
+      '</select><select id="desCamp"><option value="">كل الحملات</option>' +
+      state.campaigns.map(function (c) { return '<option value="' + c.id + '"' + (DESF.campaign === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") +
+      '</select><input type="date" id="desFrom" value="' + esc(DESF.from) + '"><input type="date" id="desTo" value="' + esc(DESF.to) + '"></div>';
+    html += list.length ? '<div class="posts">' + list.map(postCard).join("") + "</div>" : '<div class="empty"><b>مفيش نتائج</b></div>';
+    app.innerHTML = html;
+    [["desProd","product"],["desCamp","campaign"],["desFrom","from"],["desTo","to"]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.addEventListener("change", function () { DESF[pair[1]] = this.value; render(); });
+    });
   }
   function chipLink(t, href, on) { return '<a class="chip' + (on ? " gold" : "") + '" href="' + href + '">' + esc(t) + "</a>"; }
 
@@ -244,8 +294,9 @@
     var h = '<article class="asset' + (sel ? " selected" : "") + '" data-id="' + a.id + '">';
     if (state.admin && state.pickMode) h += '<div class="pick" data-act="toggleSel" data-id="' + a.id + '">' + (sel ? "✓" : "") + "</div>";
     h += '<div class="media" data-act="zoom" data-id="' + a.id + '">' +
-      '<img loading="lazy" decoding="async" src="' + esc(thumb(a)) + '" alt="' + esc(a.title || "") + '">' +
-      (a.kind === "video" ? '<span class="vid">▶</span>' : "") + "</div>";
+      (a.kind === "video"
+        ? '<video src="' + esc(a.public_url) + '#t=1" preload="metadata" muted playsinline></video><span class="vid">▶</span>'
+        : '<img loading="lazy" decoding="async" src="' + esc(thumb(a)) + '" alt="' + esc(a.title || "") + '">') + "</div>";
     if (state.admin && !state.pickMode) {
       h += '<div class="tools"><button data-act="assetMenu" data-id="' + a.id + '" aria-label="خيارات">⋯</button>' +
         '<button data-act="askDelete" data-id="' + a.id + '" aria-label="حذف">🗑</button></div>';
@@ -264,10 +315,12 @@
     var isLong = capTxt.length > 150;
     var meta = [];
     if (prod) meta.push(prod.name_ar);
-    if (p.campaign) meta.push(p.campaign);
+    var camp = p.campaign_id ? byId(state.campaigns, p.campaign_id) : null;
+    if (camp) meta.push(camp.name); else if (p.campaign) meta.push(p.campaign);
     if (p.created_at) meta.push("أُضيف " + fmtShort(p.created_at.slice(0, 10)));
     if (p.scheduled_at) meta.push("النشر " + fmtShort(p.scheduled_at.slice(0, 10)));
     var h = '<article class="post" data-id="' + p.id + '">';
+    if (state.admin && state.pickPosts) h += '<label class="postpick"><input type="checkbox" data-act="togglePostSel" data-id="' + p.id + '"' + (state.postSel[p.id] ? " checked" : "") + '> اختيار</label>';
     if (a) {
       h += '<div class="pmedia" data-act="zoomAsset" data-id="' + a.id + '">' +
         '<img loading="lazy" decoding="async" src="' + esc(a.thumb_url || a.public_url) + '" alt="">' +
@@ -289,6 +342,7 @@
     if (tags) h += '<button class="btn sm" data-act="copyTags" data-id="' + p.id + '"># الهاشتاجات</button>';
     if (state.admin && a) h += '<button class="btn sm' + (a.is_favorite ? " primary" : "") + '" data-act="toggleFav" data-id="' + a.id + '">' + (a.is_favorite ? "★ مفضلة" : "☆ مفضلة") + "</button>";
     if (state.admin) h += '<button class="btn sm" data-act="editCaption" data-id="' + p.id + '">✏ الكابشن</button>';
+    if (state.admin) h += '<button class="btn sm" data-act="movePost" data-id="' + p.id + '">🗓 الموعد</button>';
     if (a) h += '<button class="btn sm" data-act="download" data-id="' + a.id + '">⬇ الملف</button>';
     if (a) h += '<button class="btn sm" data-act="zoomAsset" data-id="' + a.id + '">' + (a.kind === "video" ? "▶ تشغيل" : "🔍 تكبير") + "</button>";
     h += "</div></div></article>";
@@ -456,14 +510,18 @@
     if (f) f.addEventListener("change", function () { DAYF.from = this.value; render(); });
     if (t) t.addEventListener("change", function () { DAYF.to = this.value; render(); });
   }
-  function chipBtn(t, k, v, on) {
-    return '<button class="chip' + (on ? " gold" : "") + '" data-act="dayFilter" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(t) + "</button>";
+  function chipBtn(t, k, v, on, act) {
+    return '<button class="chip' + (on ? " gold" : "") + '" data-act="' + (act || "dayFilter") + '" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(t) + "</button>";
   }
 
   function viewDay(date) {
     var list = livePosts().filter(function (p) { return p.day === date; });
     var html = '<div class="page-head"><div class="grow"><h1>' + esc(fmtDay(date)) + "</h1><p>" + ar(list.length) + " منشور</p></div>" +
       '<a class="btn sm" href="#/days">كل الأيام</a></div>';
+    if (state.admin && list.length) {
+      html += '<div class="filterbar"><button class="btn sm ' + (state.pickPosts ? "primary" : "") + '" data-act="pickPosts">☑ تحديد منشورات</button>' +
+        (state.pickPosts ? '<button class="btn sm" data-act="bulkMove">🗓 نقل المحدد (' + ar(Object.keys(state.postSel).length) + ")</button>" : "") + "</div>";
+    }
     html += list.length ? '<div class="posts">' + list.map(function (p) { return postCard(p); }).join("") + "</div>"
       : '<div class="empty"><b>مفيش شغل في اليوم ده</b>اليوم فاضي في قاعدة البيانات.</div>';
     app.innerHTML = html;
@@ -528,26 +586,39 @@
     var opts = state.products.map(function (p) {
       return '<option value="' + p.id + '"' + (p.id === pid ? " selected" : "") + ">" + esc(p.name_ar) + "</option>";
     }).join("");
-    upState = { pid: pid || (state.products[0] && state.products[0].id), files: [] };
+    upState = { pid: pid || (state.products[0] && state.products[0].id), files: [], kind: "image" };
+    picker.accept = "image/jpeg,image/png,image/webp";
     modal('<h3>رفع صور</h3><p>اختار صور من معرض الموبايل. JPG أو PNG أو WEBP، وكذا صورة مرة واحدة.</p>' +
       '<label>التصنيف</label><select id="upProd">' + opts + "</select>" +
+      '<label>نوع الملف</label><select id="upKind"><option value="image">صور</option><option value="video">فيديو (MP4)</option></select>' +
       '<div class="previews" id="upPrev"></div>' +
       '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn" id="upPick">📷 اختيار صور</button>' +
       '<button class="btn primary" id="upGo" disabled>ارفع</button></div>' +
-      '<div class="note" id="upNote">الحجم الأقصى للصورة ٥٠ ميجا. الرفع بيتم على طول والتقدم بيظهر تحت كل صورة.</div>');
+      '<div class="note" id="upNote">الحجم الأقصى للملف ٥٠ ميجا. الرفع بيتم على طول والتقدم بيظهر تحت كل صورة.</div>');
     document.getElementById("upProd").addEventListener("change", function () { upState.pid = this.value; });
+    document.getElementById("upKind").addEventListener("change", function () {
+      upState.kind = this.value;
+      picker.accept = upState.kind === "video" ? "video/mp4,video/*" : "image/jpeg,image/png,image/webp";
+      upState.files = [];
+      var pv = document.getElementById("upPrev"); if (pv) pv.innerHTML = "";
+      var go = document.getElementById("upGo"); if (go) { go.disabled = true; go.textContent = "ارفع"; }
+    });
     document.getElementById("upPick").addEventListener("click", function () { picker.value = ""; picker.click(); });
     document.getElementById("upGo").addEventListener("click", startUpload);
   }
   picker.addEventListener("change", function () {
     if (!upState) return;
     upState.files = Array.prototype.slice.call(picker.files || []).filter(function (f) {
+      if (upState.kind === "video") return /^video\//.test(f.type);
       return /^image\//.test(f.type) && /jpeg|jpg|png|webp/.test(f.type);
     });
     var box = document.getElementById("upPrev");
     if (!box) return;
     box.innerHTML = upState.files.map(function (f, i) {
-      return '<div class="pv" id="pv' + i + '"><img src="' + URL.createObjectURL(f) + '" alt=""><div class="bar"><i></i></div></div>';
+      var isV = upState.kind === "video";
+      return '<div class="pv" id="pv' + i + '">' + (isV
+        ? '<video src="' + URL.createObjectURL(f) + '#t=1" preload="metadata" muted playsinline></video>'
+        : '<img src="' + URL.createObjectURL(f) + '" alt="">') + '<div class="bar"><i></i></div></div>';
     }).join("");
     var go = document.getElementById("upGo");
     if (go) { go.disabled = !upState.files.length; go.textContent = "ارفع (" + ar(upState.files.length) + ")"; }
@@ -558,6 +629,7 @@
   function extOf(name, type) {
     var m = /\.([a-z0-9]+)$/i.exec(name || "");
     if (m) return m[1].toLowerCase();
+    if (/^video\//.test(type || "")) return "mp4";
     return type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
   }
   function uploadOne(file, onProgress) {
@@ -600,7 +672,7 @@
         return uploadOne(f, function (p) { if (bar) bar.style.width = Math.round(p * 100) + "%"; }).then(function (r) {
           if (bar) bar.style.width = "100%";
           return sb.from("assets").insert({
-            product_id: pid || null, kind: "image", storage_path: r.path, public_url: r.url,
+            product_id: pid || null, kind: (/^video\//.test(f.type) ? "video" : "image"), storage_path: r.path, public_url: r.url,
             thumb_url: r.url, title: f.name.replace(/\.[a-z0-9]+$/i, ""), original_name: f.name,
             mime_type: f.type, size_bytes: f.size, source: "upload"
           }).then(function (res) {
@@ -657,7 +729,8 @@
       '<label>اسم الصورة</label><input id="edTitle" value="' + esc(a.title || "") + '">' +
       '<label>التصنيف</label><select id="edProd">' + opts + "</select>" +
       '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="edSave">حفظ</button></div>' +
-      '<div class="actions" style="margin-top:8px"><button class="btn" id="edCover">⭐ خليها غلاف التصنيف</button>' +
+      '<div class="actions" style="margin-top:8px"><button class="btn" id="edReplace">🔄 استبدال الملف</button>' +
+      '<button class="btn" id="edCover">⭐ خليها غلاف التصنيف</button>' +
       '<button class="btn" id="edDown">⬇ تنزيل</button></div>' +
       '<div class="actions" style="margin-top:8px"><button class="btn danger" id="edDel">🗑 حذف الصورة</button></div>');
     document.getElementById("edSave").addEventListener("click", function () {
@@ -676,6 +749,7 @@
       });
     });
     document.getElementById("edDown").addEventListener("click", function () { download(a); });
+    document.getElementById("edReplace").addEventListener("click", function () { closeModal(); replaceAsset(id); });
     document.getElementById("edDel").addEventListener("click", function () { closeModal(); askDelete([id]); });
   }
 
@@ -767,6 +841,22 @@
     if (act === "delNote") { delNote(id); return; }
     if (act === "dayFilter") { DAYF[el.getAttribute("data-k")] = el.getAttribute("data-v"); render(); return; }
     if (act === "dayReset") { DAYF = { type: "", status: "", from: "", to: "" }; render(); return; }
+    if (act === "calView") { CAL.view = el.getAttribute("data-v"); render(); return; }
+    if (act === "calNav") { calNav(el.getAttribute("data-v")); return; }
+    if (act === "calToday") { CAL.anchor = today(); render(); return; }
+    if (act === "movePost") { movePost(id); return; }
+    if (act === "bulkMove") { bulkMove(Object.keys(state.postSel)); return; }
+    if (act === "pickPosts") { state.pickPosts = !state.pickPosts; state.postSel = {}; render(); return; }
+    if (act === "togglePostSel") { if (state.postSel[id]) delete state.postSel[id]; else state.postSel[id] = true; render(); return; }
+    if (act === "newCampaign") { newCampaign(); return; }
+    if (act === "linkPosts") { linkPosts(id); return; }
+    if (act === "delCampaign") { delCampaign(id); return; }
+    if (act === "readOne") { markRead(id); return; }
+    if (act === "readAll") { markAllRead(); return; }
+    if (act === "replaceAsset") { replaceAsset(id); return; }
+    if (act === "desFilter") { DESF[el.getAttribute("data-k")] = el.getAttribute("data-v"); render(); return; }
+    if (act === "libFilter") { LIBF[el.getAttribute("data-k")] = el.getAttribute("data-v"); render(); return; }
+    if (act === "libReset") { LIBF = { type: "", product: "", from: "", to: "" }; if (searchInput) searchInput.value = ""; render(); return; }
     if (act === "moreCap") {
       var capEl = document.getElementById("cap-" + id);
       if (capEl) {
@@ -775,6 +865,268 @@
       }
       return;
     }
+  });
+
+
+  /* ---------- التقويم ---------- */
+  var CAL = { view: "month", anchor: null };
+  function calAnchor() { return CAL.anchor || today(); }
+  function monthGrid(anchor) {
+    var p = anchor.split("-"), y = +p[0], m = +p[1] - 1;
+    var first = new Date(y, m, 1);
+    var start = new Date(y, m, 1 - first.getDay());
+    var cells = [];
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      cells.push({ iso: isoOf(d), inMonth: d.getMonth() === m, day: d.getDate() });
+    }
+    return cells;
+  }
+  function postsByDay() {
+    var map = {};
+    livePosts().forEach(function (p) { (map[p.day] = map[p.day] || []).push(p); });
+    return map;
+  }
+  function viewCalendar() {
+    var map = postsByDay();
+    var anchor = calAnchor();
+    var html = '<div class="page-head"><div class="grow"><h1>تقويم المنشورات</h1><p>' + ar(livePosts().length) + " منشور مجدول</p></div></div>";
+    html += '<div class="filterbar">' +
+      chipBtn("شهري", "calView", "month", CAL.view === "month") +
+      chipBtn("أسبوعي", "calView", "week", CAL.view === "week") +
+      chipBtn("يومي", "calView", "day", CAL.view === "day") + "</div>";
+    var p = anchor.split("-");
+    html += '<div class="calbar"><button class="btn sm" data-act="calNav" data-v="-1">‹ السابق</button>' +
+      '<b>' + (CAL.view === "day" ? esc(fmtDay(anchor)) : MONTHS[+p[1] - 1] + " " + ar(+p[0])) + "</b>" +
+      '<button class="btn sm" data-act="calNav" data-v="1">التالي ›</button>' +
+      '<button class="btn sm" data-act="calToday">النهاردة</button></div>';
+    if (CAL.view === "month") {
+      html += '<div class="calgrid">' + ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"].map(function (d) { return '<div class="calhead">' + d + "</div>"; }).join("");
+      monthGrid(anchor).forEach(function (c) {
+        var list = map[c.iso] || [];
+        html += '<a class="calcell' + (c.inMonth ? "" : " dim") + (c.iso === today() ? " today" : "") + '" href="#/day/' + c.iso + '">' +
+          '<span class="cn">' + ar(c.day) + "</span>" +
+          (list.length ? '<span class="cc">' + ar(list.length) + "</span>" : "") +
+          '<span class="cdots">' + list.slice(0, 3).map(function (p) {
+            var st = STATUS[p.status] || STATUS.new;
+            return '<i class="dot ' + (st.c === "ok" ? "ok" : st.c === "no" ? "no" : "") + '"></i>';
+          }).join("") + "</span></a>";
+      });
+      html += "</div>";
+    } else if (CAL.view === "week") {
+      var base = new Date(anchor + "T00:00:00");
+      var start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - base.getDay());
+      html += '<div class="weekgrid">';
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        var iso = isoOf(d), list = map[iso] || [];
+        html += '<div class="weekcol' + (iso === today() ? " today" : "") + '"><div class="whead"><b>' + esc(fmtShort(iso)) + "</b><span>" + ar(list.length) + "</span></div>" +
+          list.map(function (p) { return '<a class="wev" href="#/day/' + iso + '">' + esc((p.title || "منشور").slice(0, 22)) + "</a>"; }).join("") +
+          '<a class="wev add" href="#/day/' + iso + '">+</a></div>';
+      }
+      html += "</div>";
+    } else {
+      var list = map[anchor] || [];
+      html += '<div class="posts">' + (list.length ? list.map(postCard).join("") : '<div class="empty"><b>مفيش منشورات اليوم ده</b></div>') + "</div>";
+    }
+    app.innerHTML = html;
+  }
+  function calNav(dir) {
+    var a = calAnchor().split("-"), d = new Date(+a[0], +a[1] - 1, +a[2]);
+    if (CAL.view === "month") d = new Date(d.getFullYear(), d.getMonth() + (+dir), 1);
+    else if (CAL.view === "week") d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * (+dir));
+    else d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (+dir));
+    CAL.anchor = isoOf(d); render();
+  }
+
+  /* ---------- نقل المواعيد ---------- */
+  function movePost(pid) {
+    var p = byId(state.posts, pid); if (!p) return;
+    var time = p.scheduled_at ? p.scheduled_at.slice(11, 16) : "12:00";
+    modal("<h3>تغيير موعد النشر</h3><p>" + esc(p.title || "") + "</p>" +
+      '<label>التاريخ</label><input type="date" id="mvDay" value="' + esc(p.day) + '">' +
+      '<label>الوقت</label><input type="time" id="mvTime" value="' + esc(time) + '">' +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="mvSave">حفظ</button></div>');
+    document.getElementById("mvSave").addEventListener("click", function () {
+      var d = document.getElementById("mvDay").value, t = document.getElementById("mvTime").value || "12:00";
+      if (!d) { toast("اختار التاريخ", true); return; }
+      sb.from("posts").update({ day: d, scheduled_at: d + "T" + t + ":00+02:00", updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
+        if (r.error) { toast("فشل الحفظ", true); return; }
+        closeModal(); toast("اتغيّر الموعد"); loadAll().then(render);
+      });
+    });
+  }
+  function bulkMove(ids) {
+    if (!ids.length) { toast("اختار منشورات الأول", true); return; }
+    modal("<h3>نقل " + ar(ids.length) + " منشور</h3>" +
+      '<label>التاريخ الجديد</label><input type="date" id="bmDay" value="' + esc(today()) + '">' +
+      '<label>الوقت</label><input type="time" id="bmTime" value="12:00">' +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="bmSave">نقل</button></div>');
+    document.getElementById("bmSave").addEventListener("click", function () {
+      var d = document.getElementById("bmDay").value, t = document.getElementById("bmTime").value || "12:00";
+      if (!d) { toast("اختار التاريخ", true); return; }
+      sb.from("posts").update({ day: d, scheduled_at: d + "T" + t + ":00+02:00", updated_at: new Date().toISOString() }).in("id", ids).then(function (r) {
+        if (r.error) { toast("فشل النقل", true); return; }
+        state.postSel = {}; state.pickPosts = false; closeModal();
+        toast("اتنقل " + ar(ids.length) + " منشور"); loadAll().then(render);
+      });
+    });
+  }
+
+  /* ---------- الحملات ---------- */
+  function viewCampaigns() {
+    var camps = state.campaigns.filter(function (c) { return !c.deleted_at; });
+    var html = '<div class="page-head"><div class="grow"><h1>الحملات الإعلانية</h1><p>' + ar(camps.length) + " حملة</p></div>" +
+      (state.admin ? '<button class="btn primary sm" data-act="newCampaign">➕ حملة جديدة</button>' : "") + "</div>";
+    if (!camps.length) { app.innerHTML = html + '<div class="empty"><b>مفيش حملات لسه</b>اعمل حملة واربط بيها التصميمات.</div>'; return; }
+    html += '<div class="grid prods">' + camps.map(function (c) {
+      var posts = livePosts().filter(function (p) { return p.campaign_id === c.id; });
+      var ok = posts.filter(function (p) { return p.status === "approved" || p.status === "published"; }).length;
+      return '<a class="card camp" href="#/c/' + c.id + '"><div class="body">' +
+        "<h3>" + esc(c.name) + "</h3>" +
+        '<div class="meta">' + esc([c.starts_on, c.ends_on].filter(Boolean).join(" ← ")) + "</div>" +
+        '<div class="row" style="margin-top:8px"><span class="chip">' + ar(posts.length) + " منشور</span><span class=\"chip ok\">" + ar(ok) + " معتمد</span></div>" +
+        (c.goal ? '<div class="pmeta" style="margin-top:6px">' + esc(c.goal) + "</div>" : "") +
+        "</div></a>";
+    }).join("") + "</div>";
+    app.innerHTML = html;
+  }
+  function newCampaign() {
+    modal("<h3>حملة جديدة</h3>" +
+      '<label>اسم الحملة</label><input id="cpName" placeholder="مثال: حملة رمضان">' +
+      '<label>الهدف</label><input id="cpGoal" placeholder="مثال: زيادة أوردرات الكحك">' +
+      '<label>من تاريخ</label><input type="date" id="cpFrom">' +
+      '<label>إلى تاريخ</label><input type="date" id="cpTo">' +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="cpSave">إنشاء</button></div>');
+    document.getElementById("cpSave").addEventListener("click", function () {
+      var name = document.getElementById("cpName").value.trim();
+      if (!name) { toast("اكتب اسم الحملة", true); return; }
+      sb.from("campaigns").insert({
+        name: name,
+        goal: document.getElementById("cpGoal").value.trim() || null,
+        starts_on: document.getElementById("cpFrom").value || null,
+        ends_on: document.getElementById("cpTo").value || null
+      }).then(function (r) {
+        if (r.error) { toast("فشل الإنشاء", true); return; }
+        closeModal(); toast("اتعملت الحملة"); loadAll().then(render);
+      });
+    });
+  }
+  function viewCampaign(id) {
+    var c = byId(state.campaigns, id);
+    if (!c) { app.innerHTML = '<div class="empty"><b>الحملة مش موجودة</b><a class="btn sm" href="#/campaigns">رجوع</a></div>'; return; }
+    var posts = livePosts().filter(function (p) { return p.campaign_id === c.id; });
+    var st = {};
+    posts.forEach(function (p) { st[p.status] = (st[p.status] || 0) + 1; });
+    var html = '<div class="page-head"><div class="grow"><h1>' + esc(c.name) + "</h1><p>" + esc([c.starts_on, c.ends_on].filter(Boolean).join(" ← ") || "بدون تواريخ") + "</p></div>" +
+      '<a class="btn sm" href="#/campaigns">كل الحملات</a></div>';
+    if (c.goal) html += '<div class="card" style="padding:12px;margin-bottom:12px"><b style="font-size:13px">الهدف:</b> ' + esc(c.goal) + "</div>";
+    html += '<div class="grid stats">' + stat(posts.length, "منشور في الحملة") +
+      stat(posts.filter(function (p) { return p.status === "approved" || p.status === "published"; }).length, "معتمد/منشور") +
+      stat(posts.filter(function (p) { return p.status === "needs_edit"; }).length, "يحتاج تعديل") + "</div>";
+    if (state.admin) html += '<div class="filterbar" style="margin-top:12px"><button class="btn sm primary" data-act="linkPosts" data-id="' + c.id + '">➕ ضم منشورات للحملة</button>' +
+      '<button class="btn sm danger" data-act="delCampaign" data-id="' + c.id + '">حذف الحملة</button></div>';
+    html += '<div class="section-title">محتوى الحملة</div>';
+    html += '<div class="posts">' + (posts.length ? posts.map(postCard).join("") : '<div class="empty"><b>مفيش محتوى لسه</b></div>') + "</div>";
+    app.innerHTML = html;
+  }
+  function linkPosts(cid) {
+    var free = livePosts().filter(function (p) { return p.campaign_id !== cid; });
+    modal("<h3>ضم منشورات للحملة</h3><p>اختار المنشورات اللي تنضم.</p>" +
+      '<div class="picklist">' + (free.length ? free.map(function (p) {
+        return '<label class="pickrow"><input type="checkbox" value="' + p.id + '"> <span>' + esc((p.title || "منشور") + " — " + p.day) + "</span></label>";
+      }).join("") : '<div class="empty">كل المنشورات مضمومة خلاص</div>') + "</div>" +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn primary" id="lkSave">ضم</button></div>');
+    document.getElementById("lkSave").addEventListener("click", function () {
+      var ids = Array.prototype.slice.call(modalRoot.querySelectorAll(".picklist input:checked")).map(function (i) { return i.value; });
+      if (!ids.length) { toast("اختار منشور واحد على الأقل", true); return; }
+      sb.from("posts").update({ campaign_id: cid }).in("id", ids).then(function (r) {
+        if (r.error) { toast("فشل", true); return; }
+        closeModal(); toast("اتضم " + ar(ids.length) + " منشور"); loadAll().then(render);
+      });
+    });
+  }
+  function delCampaign(id) {
+    modal("<h3>حذف الحملة</h3><p>المنشورات مش هتتمسح، بس هتخرج من الحملة.</p>" +
+      '<div class="actions"><button class="btn" data-close>إلغاء</button><button class="btn danger" id="dcOk">حذف</button></div>');
+    document.getElementById("dcOk").addEventListener("click", function () {
+      sb.from("campaigns").update({ deleted_at: new Date().toISOString() }).eq("id", id).then(function () {
+        return sb.from("posts").update({ campaign_id: null }).eq("campaign_id", id);
+      }).then(function () { closeModal(); toast("اتمسحت"); navigate("#/campaigns"); loadAll().then(render); });
+    });
+  }
+
+  /* ---------- الإشعارات ---------- */
+  function unreadCount() { return state.notifs.filter(function (n) { return !n.read_at; }).length; }
+  function refreshBell() {
+    var b = document.getElementById("bellBtn"); if (!b) return;
+    var n = unreadCount();
+    b.innerHTML = "🔔" + (n ? '<i class="badge-n">' + ar(n) + "</i>" : "");
+  }
+  function viewNotifications() {
+    var list = state.notifs.slice(0, 200);
+    var html = '<div class="page-head"><div class="grow"><h1>الإشعارات</h1><p>' + ar(unreadCount()) + " غير مقروء</p></div>" +
+      (state.admin && unreadCount() ? '<button class="btn sm" data-act="readAll">تحديد الكل كمقروء</button>' : "") + "</div>";
+    var t = today();
+    var todayPosts = livePosts().filter(function (p) { return p.day === t; });
+    if (todayPosts.length) {
+      html += '<div class="card" style="padding:12px;margin-bottom:12px"><b>📅 منشور النهاردة</b><div class="pmeta">' + ar(todayPosts.length) + " منشور مجدول النهاردة</div></div>";
+    }
+    if (!list.length) { app.innerHTML = html + '<div class="empty"><b>مفيش إشعارات</b></div>'; return; }
+    html += list.map(function (n) {
+      var link = n.ref_type === "post" ? "#/calendar" : "#/gallery";
+      return '<div class="notif' + (n.read_at ? "" : " unread") + '">' +
+        '<div class="ntxt"><b>' + esc(n.title) + "</b><span>" + esc(n.body || "") + "</span>" +
+        '<i>' + esc((n.created_at || "").slice(0, 16).replace("T", " ")) + "</i></div>" +
+        (state.admin && !n.read_at ? '<button class="btn sm" data-act="readOne" data-id="' + n.id + '">مقروء</button>' : "") +
+        "</div>";
+    }).join("");
+    app.innerHTML = html;
+  }
+  function markRead(id) {
+    sb.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).then(function () {
+      var n = byId(state.notifs, id); if (n) n.read_at = new Date().toISOString();
+      refreshBell(); render();
+    });
+  }
+  function markAllRead() {
+    var ids = state.notifs.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
+    if (!ids.length) return;
+    sb.from("notifications").update({ read_at: new Date().toISOString() }).in("id", ids).then(function () {
+      state.notifs.forEach(function (n) { n.read_at = n.read_at || new Date().toISOString(); });
+      refreshBell(); render();
+    });
+  }
+
+  /* ---------- استبدال صورة ---------- */
+  var replaceFor = null;
+  function replaceAsset(aid) {
+    var a = byId(state.assets, aid); if (!a) return;
+    replaceFor = a;
+    picker.value = "";
+    picker.accept = "image/jpeg,image/png,image/webp";
+    picker.click();
+  }
+  picker.addEventListener("change", function () {
+    if (!replaceFor) return;
+    var f = (picker.files || [])[0];
+    var a = replaceFor; replaceFor = null;
+    if (!f) return;
+    toast("بيستبدل الصورة…");
+    uploadOne(f, function () {}).then(function (r) {
+      var oldPath = a.storage_path;
+      return sb.from("assets").update({
+        storage_path: r.path, public_url: r.url, thumb_url: r.url, size_bytes: f.size,
+        mime_type: f.type, original_name: f.name
+      }).eq("id", a.id).then(function (res) {
+        if (res.error) throw res.error;
+        if (oldPath) {
+          sb.storage.from(CFG.bucket).remove([oldPath]).catch(function () {});
+        }
+        toast("اتستبدلت الصورة — نفس المكان والبيانات");
+        return loadAll().then(render);
+      });
+    }).catch(function (e) { toast(e.message || "فشل الاستبدال", true); });
   });
 
   /* ---------- البدء ---------- */

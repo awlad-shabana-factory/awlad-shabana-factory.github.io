@@ -286,3 +286,42 @@ main{max-width:1080px; margin:0 auto; padding:14px 14px 28px}
 .filterbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
 .filterbar input[type=date]{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px}
 button.chip{cursor:pointer}
+
+/* ---------- المرحلة ٣ ---------- */
+.icon-btn.bell{position:relative;font-size:15px}
+.badge-n{position:absolute;inset-block-start:-4px;inset-inline-end:-4px;background:#c8503f;color:#fff;border-radius:999px;font-size:10px;font-style:normal;font-weight:800;padding:1px 5px;min-width:16px;text-align:center}
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.calbar b{flex:1;text-align:center;font-size:15px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calhead{text-align:center;font-size:10.5px;color:var(--muted);font-weight:700;padding:2px 0}
+.calcell{position:relative;min-height:62px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:5px 6px;display:flex;flex-direction:column;gap:3px}
+.calcell.dim{opacity:.42}
+.calcell.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.calcell .cn{font-size:12px;font-weight:800}
+.calcell .cc{position:absolute;inset-block-start:4px;inset-inline-end:5px;font-size:10px;color:var(--gold);font-weight:800}
+.calcell .cdots{display:flex;gap:3px;margin-top:auto}
+.calcell .dot{width:6px;height:6px;border-radius:99px;background:var(--gold)}
+.calcell .dot.ok{background:#5ec98f}
+.calcell .dot.no{background:#e08a8a}
+.weekgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekcol{border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--card);min-height:120px}
+.weekcol.today{border-color:var(--gold)}
+.whead{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.wev{display:block;font-size:11px;padding:4px 6px;border-radius:8px;background:color-mix(in srgb,var(--emerald-800) 70%, transparent);margin-bottom:4px;border:1px solid var(--line)}
+.wev.add{text-align:center;color:var(--gold)}
+.notif{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:9px}
+.notif.unread{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.notif .ntxt{flex:1;min-width:0}
+.notif b{display:block;font-size:13.5px}
+.notif span{display:block;color:var(--muted);font-size:12px}
+.notif i{display:block;color:var(--muted);font-size:10.5px;font-style:normal;margin-top:2px}
+.picklist{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;margin-top:6px}
+.pickrow{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.pickrow:last-child{border-bottom:none}
+.pickrow input{width:auto}
+.postpick{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--gold);font-weight:700;margin-bottom:6px}
+.postpick input{width:auto}
+.filterbar select{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;max-width:190px}
+.asset .media video{width:100%;height:100%;object-fit:cover}
+.uploader .pv video{width:100%;height:100%;object-fit:cover}
+.card.camp .body{padding:14px}
