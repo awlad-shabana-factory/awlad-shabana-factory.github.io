@@ -355,7 +355,8 @@
     sb.from("posts").update({ status: st, updated_at: new Date().toISOString() }).eq("id", pid).then(function (r) {
       if (r.error) { toast("فشل تحديث الحالة", true); return; }
       var p = byId(state.posts, pid); if (p) p.status = st;
-      toast("الحالة: " + (STATUS[st] || {}).t); render();
+      toast("الحالة: " + (STATUS[st] || {}).t);
+      loadAll().then(render);
     });
   }
   var NOTE_SUGGESTIONS = [
