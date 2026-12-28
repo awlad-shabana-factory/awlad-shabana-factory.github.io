@@ -144,6 +144,8 @@
   .product-sec{margin:0 0 28px; scroll-margin-top:76px}
   .product-sec>h2{font-size:19px; margin:0 0 6px; color:var(--gold)}
   .product-sec .product-sub{font-size:13px; margin:0 0 12px; color:var(--muted)}
+  .product-batch{margin:0 0 22px}
+  .product-batch>h3{font-size:16px; margin:0 0 4px; color:var(--ink)}
   .product-grid{display:grid; grid-template-columns:1fr; gap:12px}
   @media(min-width:560px){ .product-grid{grid-template-columns:1fr 1fr} }
   .product-card{min-width:0; padding:10px; border-radius:var(--radius); background:var(--dark2); border:1px solid var(--line)}
@@ -251,6 +253,28 @@
     {n:19, title:"لمة العيلة تبدأ بكحكة", group:"ramadan"},
     {n:20, title:"أولاد شبانة، طعم العيد الأصلي", group:"ramadan"}
   ];
+  var PRODUCT_DESIGNS_2 = [
+    {n:1, file:"kahk2_01.webp", title:"رمضان أحلى مع أولاد شبانة", group:"ramadan"},
+    {n:2, file:"kahk2_02-muse.webp", title:"ملبن وعجوة، حكاية طعم", group:"ramadan"},
+    {n:3, file:"kahk2_03.webp", title:"ملوك الكحك", group:"ramadan"},
+    {n:4, file:"kahk2_04.webp", title:"حكاية الملبن", group:"malban"},
+    {n:5, file:"kahk2_05.webp", title:"حكاية العجوة", group:"ajwa"},
+    {n:6, file:"kahk2_06.webp", title:"أصالة الطعم في كل كحكة", group:"ramadan"},
+    {n:7, file:"kahk2_07-muse.webp", title:"كحك العيد بطعم زمان", group:"ramadan"},
+    {n:8, file:"kahk2_08.webp", title:"لحظة العيد", group:"malban"},
+    {n:9, file:"kahk2_09.webp", title:"سكر البودرة", group:"ramadan"},
+    {n:10, file:"kahk2_10.webp", title:"صينية رمضان", group:"ramadan"},
+    {n:11, file:"kahk2_11.webp", title:"الذهبي والأخضر", group:"ramadan"},
+    {n:12, file:"kahk2_12.webp", title:"ملبن وعجوة", group:"ramadan"},
+    {n:13, file:"kahk2_13.webp", title:"الكحكة البطل", group:"ramadan"},
+    {n:14, file:"kahk2_14.webp", title:"هدية العيد", group:"ramadan"},
+    {n:15, file:"design-15 (2).webp", title:"طازة من الفرن", group:"ramadan"},
+    {n:16, file:"kahk2_16-muse.webp", title:"رمضان عصري", group:"ramadan"},
+    {n:17, file:"design-17-final2.webp", title:"ليالي رمضان أحلى مع أولاد شبانة", group:"malban"},
+    {n:18, file:"design-18.webp", title:"كحك بالملبن والسمسم", group:"malban"},
+    {n:19, file:"design-19.webp", title:"لمة العيلة", group:"malban"},
+    {n:20, file:"design-20.webp", title:"ملبن وعجوة، حكاية طعم", group:"ramadan"}
+  ];
   var PRODUCT_SECTIONS = [
     {id:"kahk-malban", title:"كحك بالملبن", group:"malban"},
     {id:"kahk-ajwa", title:"كحك بالعجوة", group:"ajwa"},
@@ -314,7 +338,7 @@
     var main = DATA.days.slice(0, 7);
     var rest = DATA.days.slice(7);
     var html = '<div class="wrap">';
-    html += '<a class="product-link" href="#/products"><span><strong>تصميمات المنتجات</strong><small>أقسام المنتجات وتصميمات رمضان والعيد</small></span><span class="product-link-count">' + ar(20) + ' تصميمًا</span></a>';
+    html += '<a class="product-link" href="#/products"><span><strong>تصميمات المنتجات</strong><small>أقسام المنتجات وتصميمات رمضان والعيد</small></span><span class="product-link-count">' + ar(40) + ' تصميمًا</span></a>';
     html += '<p class="lead">كل يوم بشغله لوحده: تصميمات وفيديوهات وكابشنات. دوس على اليوم اللي عايزه.</p>';
 
     if(!DATA.days.length){
@@ -337,10 +361,10 @@
     REG = [];
   }
 
-  function productCardHTML(item){
+  function productCardHTML(item, batch){
     var num = ar(item.n < 10 ? "0" + item.n : item.n);
-    var src = "assets/kahk_" + pad(item.n) + ".jpg";
-    var label = "تصميم " + num + " · " + item.title;
+    var src = batch === 2 ? "assets/" + item.file : "assets/kahk_" + pad(item.n) + ".jpg";
+    var label = (batch === 2 ? "دفعة ٢ · " : "الدفعة الأولى · ") + "تصميم " + num + " · " + item.title;
     return '<article class="product-card"><div class="product-head"><span class="product-num">' + esc("تصميم " + num) + '</span>' +
            '<h3>' + esc(item.title) + '</h3></div>' +
            '<button class="media img-btn" data-src="' + esc(src) + '" aria-label="تكبير ' + esc(label) + '">' +
@@ -359,12 +383,20 @@
     html += '</nav>';
 
     PRODUCT_SECTIONS.forEach(function(section){
-      var items = section.group ? PRODUCT_DESIGNS.filter(function(item){ return item.group === section.group; }) : [];
+      var firstBatch = section.group ? PRODUCT_DESIGNS.filter(function(item){ return item.group === section.group; }) : [];
+      var secondBatch = section.group ? PRODUCT_DESIGNS_2.filter(function(item){ return item.group === section.group; }) : [];
       html += '<section class="product-sec" id="' + esc(section.id) + '"><h2>' + esc(section.title) + '</h2>';
-      if(items.length){
-        html += '<p class="product-sub">' + ar(items.length) + ' تصميم</p><div class="product-grid">';
-        items.forEach(function(item){ html += productCardHTML(item); });
-        html += '</div>';
+      if(firstBatch.length || secondBatch.length){
+        [
+          {title:"الدفعة الأولى", items:firstBatch, batch:1},
+          {title:"دفعة ٢", items:secondBatch, batch:2}
+        ].forEach(function(batch){
+          if(!batch.items.length) return;
+          html += '<div class="product-batch"><h3>' + esc(batch.title) + '</h3>' +
+                  '<p class="product-sub">' + ar(batch.items.length) + ' تصميم</p><div class="product-grid">';
+          batch.items.forEach(function(item){ html += productCardHTML(item, batch.batch); });
+          html += '</div></div>';
+        });
       } else {
         html += '<div class="empty product-empty"><b>قريبًا</b><p>صور تصميمات قسم ' + esc(section.title) + ' هتضاف هنا.</p></div>';
       }
