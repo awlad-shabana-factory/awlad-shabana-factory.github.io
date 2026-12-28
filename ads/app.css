@@ -166,7 +166,9 @@ main{max-width:1080px; margin:0 auto; padding:14px 14px 28px}
 .day .n{font-size:20px;font-weight:800;color:var(--gold)}
 
 /* المنشورات داخل اليوم */
-.post{padding:12px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.posts{display:grid;gap:12px;grid-template-columns:1fr;align-items:start}
+@media(min-width:760px){.posts{grid-template-columns:1fr 1fr}}
+.post{padding:12px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
 .post .top{display:flex;gap:10px;align-items:flex-start}
 .post .thumb{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:0 0 auto;background:var(--emerald-700)}
 .post .thumb img{width:100%;height:100%;object-fit:cover}

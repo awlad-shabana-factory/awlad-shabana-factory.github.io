@@ -156,7 +156,7 @@
 
     html += '<div class="section-title">شغل اليوم <span>' + esc(fmtDay(t)) + "</span></div>";
     if (todayPosts.length) {
-      html += todayPosts.map(function (p) { return postCard(p, true); }).join("");
+      html += '<div class="posts">' + todayPosts.map(function (p) { return postCard(p, true); }).join("") + "</div>";
     } else {
       html += '<div class="empty"><b>مفيش شغل مسجّل النهاردة</b>لسه مفيش منشورات بتاريخ النهاردة.</div>';
     }
@@ -295,7 +295,7 @@
     var list = livePosts().filter(function (p) { return p.day === date; });
     var html = '<div class="page-head"><div class="grow"><h1>' + esc(fmtDay(date)) + "</h1><p>" + ar(list.length) + " منشور</p></div>" +
       '<a class="btn sm" href="#/days">كل الأيام</a></div>';
-    html += list.length ? list.map(function (p) { return postCard(p); }).join("")
+    html += list.length ? '<div class="posts">' + list.map(function (p) { return postCard(p); }).join("") + "</div>"
       : '<div class="empty"><b>مفيش شغل في اليوم ده</b>اليوم فاضي في قاعدة البيانات.</div>';
     app.innerHTML = html;
   }
