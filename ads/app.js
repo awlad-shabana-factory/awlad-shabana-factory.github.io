@@ -244,7 +244,7 @@
     html += '<div class="filterbar">' + chipBtn("الكل", "type", "", !LIBF.type) + chipBtn("صور", "type", "image", LIBF.type === "image", "libFilter") + chipBtn("فيديو", "type", "video", LIBF.type === "video", "libFilter") + "</div>";
     html += '<div class="filterbar"><select id="libProd"><option value="">كل التصنيفات</option>' +
       state.products.map(function (p) { return '<option value="' + p.id + '"' + (LIBF.product === p.id ? " selected" : "") + ">" + esc(p.name_ar) + "</option>"; }).join("") +
-      '</select><input type="date" id="libFrom" value="' + esc(LIBF.from) + '" aria-label="من"><input type="date" id="libTo" value="' + esc(LIBF.to) + '" aria-label="إلى">' +
+      '</select><span class="flabel">من</span><input type="date" id="libFrom" value="' + esc(LIBF.from) + '" aria-label="من تاريخ"><span class="flabel">إلى</span><input type="date" id="libTo" value="' + esc(LIBF.to) + '" aria-label="إلى تاريخ">' +
       ((LIBF.type || LIBF.product || LIBF.from || LIBF.to || q) ? '<button class="btn sm" data-act="libReset">✕ مسح</button>' : "") + "</div>";
     if (state.admin) {
       html += '<div class="filterbar"><button class="btn sm ' + (state.pickMode ? "primary" : "") + '" data-act="pickMode">☑ اختيار متعدد</button>' +
@@ -279,7 +279,7 @@
       state.products.map(function (p) { return '<option value="' + p.id + '"' + (DESF.product === p.id ? " selected" : "") + ">" + esc(p.name_ar) + "</option>"; }).join("") +
       '</select><select id="desCamp"><option value="">كل الحملات</option>' +
       state.campaigns.map(function (c) { return '<option value="' + c.id + '"' + (DESF.campaign === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") +
-      '</select><input type="date" id="desFrom" value="' + esc(DESF.from) + '"><input type="date" id="desTo" value="' + esc(DESF.to) + '"></div>';
+      '</select><span class="flabel">من</span><input type="date" id="desFrom" value="' + esc(DESF.from) + '"><span class="flabel">إلى</span><input type="date" id="desTo" value="' + esc(DESF.to) + '"></div>';
     html += list.length ? '<div class="posts">' + list.map(postCard).join("") + "</div>" : '<div class="empty"><b>مفيش نتائج</b></div>';
     app.innerHTML = html;
     [["desProd","product"],["desCamp","campaign"],["desFrom","from"],["desTo","to"]].forEach(function (pair) {
@@ -483,8 +483,8 @@
       "</div><div class=\"filterbar\">" + chipBtn("كل الحالات", "status", "", !DAYF.status) +
       Object.keys(STATUS).map(function (k) { return chipBtn(STATUS[k].t, "status", k, DAYF.status === k); }).join("") +
       "</div><div class=\"filterbar\">" +
-      '<input type="date" id="dayFrom" value="' + esc(DAYF.from) + '" aria-label="من تاريخ">' +
-      '<input type="date" id="dayTo" value="' + esc(DAYF.to) + '" aria-label="إلى تاريخ">' +
+      '<span class="flabel">من</span><input type="date" id="dayFrom" value="' + esc(DAYF.from) + '" aria-label="من تاريخ">' +
+      '<span class="flabel">إلى</span><input type="date" id="dayTo" value="' + esc(DAYF.to) + '" aria-label="إلى تاريخ">' +
       ((DAYF.type || DAYF.status || DAYF.from || DAYF.to) ? '<button class="btn sm" data-act="dayReset">✕ مسح الفلاتر</button>' : "") +
       "</div>";
     if (!days.length) { app.innerHTML = html + '<div class="empty"><b>مفيش نتائج</b>جرب تشيل الفلاتر.</div>'; bindDayDates(); return; }

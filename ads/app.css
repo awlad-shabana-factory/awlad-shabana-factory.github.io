@@ -325,3 +325,4 @@ button.chip{cursor:pointer}
 .asset .media video{width:100%;height:100%;object-fit:cover}
 .uploader .pv video{width:100%;height:100%;object-fit:cover}
 .card.camp .body{padding:14px}
+.flabel{font-size:11.5px;color:var(--muted);font-weight:700;align-self:center}
